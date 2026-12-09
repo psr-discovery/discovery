@@ -6,7 +6,6 @@ tests/                export-ignore
 .gitignore            export-ignore
 CHANGELOG.md          export-ignore
 CLAUDE.md             export-ignore
-infection.json5.dis   export-ignore
 phpstan.neon.dist     export-ignore
 phpunit.xml.dist      export-ignore
 psalm.xml.dist        export-ignore
