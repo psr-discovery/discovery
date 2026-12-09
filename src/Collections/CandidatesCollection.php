@@ -12,15 +12,22 @@ use function array_key_exists;
 final class CandidatesCollection
 {
     /**
-     * @param array<string,CandidateEntity> $candidates
+     * @var array<string,CandidateEntity>
+     */
+    private array $candidates = [];
+
+    /**
+     * @param array<array-key,CandidateEntity> $candidates
      */
     public function __construct(
-        private array $candidates = [],
+        array $candidates = [],
     ) {
-        foreach ($this->candidates as $candidate) {
+        foreach ($candidates as $candidate) {
             if (! $candidate instanceof CandidateEntity) {
                 throw new InvalidArgumentException('CandidatesCollection::__construct only accepts an array of valid CandidateEntities.');
             }
+
+            $this->candidates[$candidate->getPackage()] = $candidate;
         }
     }
 
@@ -107,7 +114,7 @@ final class CandidatesCollection
     }
 
     /**
-     * @param array<string,CandidateEntity> $candidates
+     * @param array<array-key,CandidateEntity> $candidates
      */
     public static function create(
         array $candidates = [],

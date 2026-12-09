@@ -21,3 +21,9 @@ it('returns null without a warning for a package it does not hold', function ():
 
     expect($found)->toBeNull();
 });
+
+it('keys candidates by package name when created from a list', function (): void {
+    $collection = CandidatesCollection::create([collectionCandidate('vendor/a'), collectionCandidate('vendor/b')]);
+
+    expect(array_keys($collection->all()))->toBe(['vendor/a', 'vendor/b']);
+});

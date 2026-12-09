@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   A candidate whose builder throws is no longer remembered as the discovered implementation, so the exception cannot escape from a later call.
 -   `Discover` now discovers again when a support library's candidates change. Calls to `prefer()`, `add()` and `set()` made after the first discovery were ignored, also for `singleton: true`.
 -   `CandidatesCollection::get()` no longer raises an "Undefined array key" warning for a package the collection does not hold.
+-   `CandidatesCollection` now keys its entries by package name whatever keys it is created with, so a plain list of candidates works with `has()`, `get()`, `prefer()` and `add()`.
 -   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
 
 ## [1.2.0] - 2024-12-05
