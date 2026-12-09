@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+use PsrDiscovery\Contracts\DiscoverContract;
+use PsrDiscovery\Exceptions\SupportPackageNotFoundException;
+
+it('names the interface and the package in its message', function (): void {
+    $exception = new SupportPackageNotFoundException('Psr\\Log\\LoggerInterface', 'psr-discovery/log-implementations');
+
+    expect($exception->getMessage())->toBe('Discovery of Psr\\Log\\LoggerInterface implementations requires the psr-discovery/log-implementations package');
+});
+
+it('is thrown by every Discover method when no support package is installed', function (): void {
+    $command = escapeshellarg(PHP_BINARY) . ' -d display_errors=0 ' . escapeshellarg(__DIR__ . '/../../Fixtures/unsupported.php');
+    $thrown = json_decode((string) shell_exec($command), true);
+
+    expect(array_keys($thrown))->toBe(get_class_methods(DiscoverContract::class));
+    expect(array_unique(array_values($thrown)))->toBe([SupportPackageNotFoundException::class]);
+});

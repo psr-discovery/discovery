@@ -145,3 +145,62 @@ it('keeps its singleton while the candidates are unchanged', function (): void {
 
     expect(Discover::log(singleton: true))->toBe(Discover::log(singleton: true));
 });
+
+it('skips a candidate whose package is not installed', function (): void {
+    $installed = new stdClass();
+    Logs::add(CandidateEntity::create('vendor/not-installed', '*', static fn (): object => new stdClass()));
+    Logs::add(installedCandidate(static fn (): object => $installed));
+
+    expect(Discover::log())->toBe($installed);
+});
+
+it('skips a candidate whose installed version is outside its constraint', function (): void {
+    $installed = new stdClass();
+    Logs::add(CandidateEntity::create('composer/semver', '^999.0', static fn (): object => new stdClass()));
+    Logs::add(installedCandidate(static fn (): object => $installed, 'pestphp/pest'));
+
+    expect(Discover::log())->toBe($installed);
+});
+
+it('builds the first installed candidate in list order', function (): void {
+    $first = new stdClass();
+    Logs::add(installedCandidate(static fn (): object => $first, 'pestphp/pest'));
+    Logs::add(installedCandidate(static fn (): object => new stdClass()));
+
+    expect(Discover::log())->toBe($first);
+});
+
+it('returns null when no candidate is installed', function (string $method, string $registry): void {
+    $registry::add(CandidateEntity::create('vendor/not-installed', '*', static fn (): object => new stdClass()));
+
+    expect(Discover::{$method}())->toBeNull();
+})->with('singular methods');
+
+it('builds a new instance on every call', function (): void {
+    Logs::add(installedCandidate(static fn (): object => new stdClass()));
+
+    $first = Discover::log();
+    $second = Discover::log();
+
+    expect($second)->toBeInstanceOf(stdClass::class);
+    expect($second)->not->toBe($first);
+});
+
+it('returns one instance when asked for a singleton', function (string $method, string $registry): void {
+    $registry::add(installedCandidate(static fn (): object => new stdClass()));
+
+    expect(Discover::{$method}(singleton: true))->toBe(Discover::{$method}(singleton: true));
+})->with('singular methods');
+
+it('leaves candidates that are not installed out of the list', function (string $method, string $registry): void {
+    $installed = installedCandidate(static fn (): object => new stdClass());
+    $registry::add(CandidateEntity::create('vendor/not-installed', '*', static fn (): object => new stdClass()));
+    $registry::add(CandidateEntity::create('pestphp/pest', '^999.0', static fn (): object => new stdClass()));
+    $registry::add($installed);
+
+    expect(Discover::{$method}())->toBe([$installed]);
+})->with('plural methods');
+
+it('lists nothing for a registry without candidates', function (string $method): void {
+    expect(Discover::{$method}())->toBe([]);
+})->with('plural methods');
