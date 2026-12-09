@@ -46,8 +46,9 @@ Static state, with no API to reset it:
 | `$extendedCandidates` | the registry's `allCandidates()` collection, per interface |
 | `$discovered` | the first matching `CandidateEntity` per interface |
 | `$singletons` | the instance handed out for `singleton: true` |
+| `$snapshots` | the candidate array each interface was last discovered from |
 
-Because `$candidates` holds the same object the registry mutates, a registry's `add()`, `prefer()` and `set()` are visible here, but only until `$discovered` is filled for that interface; after that the choice is fixed for the process. `CandidatesCollection::set()` replaces the contents in place so that this shared identity survives.
+Because `$candidates` holds the same object the registry mutates, a registry's `add()`, `prefer()` and `set()` are visible here. `discover()` and `singleton()` first compare that collection's array with `$snapshots` and, when it differs, drop `$discovered` and `$singletons` for the interface, so a change made after a discovery takes effect on the next call. `CandidatesCollection::set()` replaces the contents in place so that this shared identity survives.
 
 The return types are `?object` and the PSR interfaces appear only as strings and docblocks because this package cannot reference `psr/*` types. The `ignoreErrors` patterns in `phpstan.neon.dist` exist for exactly that, and `reportUnmatchedIgnoredErrors` is on, so a pattern that stops matching fails the run. `DiscoverContract` declares the methods without the `$singleton` parameter; `Discover` adds it as an optional one.
 
