@@ -1,4 +1,4 @@
-**Lightweight library that discovers available PSR implementations by searching for a list of well-known classes that implement the relevant interfaces, and returning an instance of the first one that is found.**
+**Lightweight library that discovers available PSR implementations by searching for a list of well-known packages that implement the relevant interfaces, and returning an instance of the first one that is found.**
 
 The library currently supports [PSR-18 HTTP Clients](https://github.com/psr-discovery/http-client-implementations), [PSR-17 HTTP Factories](https://github.com/psr-discovery/http-factory-implementations), [PSR-14 Event Dispatchers](https://github.com/psr-discovery/event-dispatcher-implementations), [PSR-11 Containers](https://github.com/psr-discovery/container-implementations), [PSR-6 Caches](https://github.com/psr-discovery/cache-implementations) and [PSR-3 Logs](https://github.com/psr-discovery/log-implementations).
 
@@ -82,6 +82,12 @@ $responseFactory = Discover::httpResponseFactory();
 
 // Returns a PSR-17 StreamFactoryInterface instance
 $streamFactory = Discover::httpStreamFactory();
+
+// Returns a PSR-17 UploadedFileFactoryInterface instance
+$uploadedFileFactory = Discover::httpUploadedFileFactory();
+
+// Returns a PSR-17 UriFactoryInterface instance
+$uriFactory = Discover::httpUriFactory();
 
 // Returns a PSR-7 RequestInterface instance
 $request = $requestFactory->createRequest('GET', 'https://example.com');
@@ -209,15 +215,15 @@ The expectation is that these mocking libraries will always be installed as deve
 
 ## Preferring an Implementation
 
-If you wish to prefer a specific implementation over others, you can use the `prefer()` on any installed discovery support libraries.
+If you wish to prefer a specific implementation over others, you can call `prefer()` on any installed discovery support library.
 
-Example using `psr-discovery/http-factories-implementations`:
+Example using `psr-discovery/http-factory-implementations`:
 
 ```php
 use PsrDiscovery\Discover;
 use PsrDiscovery\Implementations\Psr17\RequestFactories;
 
-// Prefer the a specific implementation of PSR-17 over others.
+// Prefer a specific implementation of PSR-17 over others.
 RequestFactories::prefer('nyholm/psr7');
 
 // Return an instance of Nyholm\Psr7\Factory\Psr17Factory,
@@ -251,7 +257,7 @@ $factory = Discover::httpRequestFactory();
 RequestFactories::use(null);
 ```
 
-The discovery method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. This requires version 1.3 or later of both `psr-discovery/discovery` and the support library.
+The discovery method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. This requires `psr-discovery/discovery` 1.3 or later and a support library release that has `using()`: `log-implementations` 1.2, `http-client-implementations` 1.6, or 1.3 of the other four.
 
 ---
 

@@ -6,13 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [1.3.0] - 2026-12-08
 
-### Changes
+### Changed
 
 -   `Discover` now returns the instance a support library was given through `use()`, for example `Clients::use($client)`, instead of ignoring it. Support libraries report that instance through a new `using()` method. `Implementation::using()` returns `null` by default, so support library releases that predate it keep working unchanged.
 -   `CandidateEntity` is now a `readonly` class.
 -   `CandidatesCollection::add()` now declares that it returns the `CandidateEntity` it was given. It never returned `null`.
 
-### Fixes
+### Fixed
 
 -   `Discover::caches()` no longer throws `SupportPackageNotFoundException` when `psr-discovery/cache-implementations` is installed. It was looking for a registry class named `Cache` instead of `Caches`.
 -   A candidate whose builder throws is no longer remembered as the discovered implementation, so the exception cannot escape from a later call.
@@ -25,38 +25,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [1.2.0] - 2024-12-05
 
-### Changes
+### Changed
 
 -   Catch exceptions from `Composer::satisfies` potentially thrown during `discoveries()` method calls, by [\@aidan-casey](https://github.com/aidan-casey) in [\#7](https://github.com/psr-discovery/discovery/pull/7).
 -   Bump minimum supported PHP version to 8.2
 
 ## [1.1.2] - 2024-08-09
 
-### Fixes
+### Fixed
 
 -   Address mismatch in classname for cache discovery by [\@reyostallenberg](https://github.com/reyostallenberg) in [\#6](https://github.com/psr-discovery/discovery/pull/6)
 
 ## [1.1.1] - 2024-03-04
 
-### Changes
+### Changed
 
 -   Bump minimum supported PHP version to 8.1
 
 ## [1.1.0] - 2024-03-04
 
-### Changes
+### Changed
 
 -   Add support for UploadedFileFactoryInterface and UriFactoryInterface by [\@flavioheleno](https://github.com/flavioheleno) in [\#4](https://github.com/psr-discovery/discovery/pull/4)
 
 ## [1.0.2] - 2023-03-27
 
-### Fixes
+### Fixed
 
 -   Catch OutOfBoundsException thrown by `composer/semver` when no matching version is found.
 
 ## [1.0.1] - 2023-03-27
 
-### Changes
+### Changed
 
 -   Add `composer/semver` as production dependency.
 
