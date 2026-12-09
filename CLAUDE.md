@@ -12,23 +12,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 composer install
 composer test            # pest, phpstan, psalm, rector (dry run), phpcs (dry run), in that order
 composer pest            # tests only, random order
-composer pest:coverage   # needs pcov or xdebug
+composer pest:coverage   # fails below 89% line coverage; needs pcov or xdebug
+composer pest:mutate     # mutation testing, not part of composer test
 vendor/bin/pest tests/Unit/DiscoverTest.php
 vendor/bin/pest --filter "lists the installed candidates"
 composer phpstan         # level max + strict rules
 composer psalm           # errorLevel 1
 composer rector          # dry run; composer rector:fix applies
-composer phpcs           # dry run; composer phpcs:fix applies
+composer phpcs           # src and tests, dry run; composer phpcs:fix applies
 ```
 
 - Tests live under `tests/Unit/`, one file per class: `DiscoverTest.php`, `Collections/CandidatesCollectionTest.php`, `Entities/CandidateEntityTest.php`, `Implementations/ImplementationTest.php` and `Exceptions/SupportPackageNotFoundExceptionTest.php`.
 - The registries are not dev dependencies, so `tests/Fixtures/registries.php` declares a stub at each real class name (`PsrDiscovery\Implementations\Psr6\Caches` and so on), each extending `StubRegistry`. Test files require it by hand because those namespaces sit outside `PsrDiscovery\Tests\`. `LegacyRegistry` has the shape of a registry released before 1.3: it does not override `using()`.
-- Once the stubs are loaded, no test in that process can see a missing registry. The exception test therefore runs `tests/Fixtures/unsupported.php` in a separate PHP process and expects every `DiscoverContract` method to throw `SupportPackageNotFoundException`.
+- Once the stubs are loaded, no test in that process can see a missing registry. The exception test therefore runs `tests/Fixtures/unsupported.php` in a separate PHP process and expects every `DiscoverContract` method to throw `SupportPackageNotFoundException`. `tests/Fixtures/foreign.php` runs the same script after declaring plain classes at the registry names, which must give the same result.
 - Candidates in tests use `composer/semver`, which is always installed. `Discover` keeps static state, so `beforeEach` resets it by reflection.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
-- php-cs-fixer, rector, phpstan and psalm only look at `src/`. Nothing lints or analyses `tests/`.
-- CI (`.github/workflows/`) runs one workflow per tool on PRs and pushes to `1.x`, on PHP 8.2 only, plus `composer validate` and `composer normalize` (keep `composer.json` in normalized key order).
-- The dev tools are old majors (Pest 2, PHPStan 1, Psalm 5, Rector 0.15). Psalm 5 caps PHP at 8.3, so on newer PHP `composer install` fails unless you add `--ignore-platform-req=php`. Seen on PHP 8.6: pest and phpstan work (Pest marks every test "deprecated" because of vendor deprecation notices, exit code 0), and php-cs-fixer refuses to run without `PHP_CS_FIXER_IGNORE_ENV=1`. Psalm crashes in two places in its own code (`ConstantTypeResolver::getLiteralTypeFromScalarValue()` meets an enum-valued class constant, and `ErrorHandler` turns deprecation notices into exceptions) and runs once both are patched in the gitignored `vendor/` copy. Rector cannot run at all: its bundled PHPStan phar is a fatal error on load. Treat CI as the reference for rector, and for psalm unless you patch it.
+- `mise.toml` pins PHP 8.2, the version CI lints and analyses on. Run `mise trust` once in this checkout.
+- php-cs-fixer formats `src/` and `tests/`. Rector, PHPStan and Psalm only look at `src/`. `.php-cs-fixer.dist.php` switches `group_import` off for `tests/Fixtures/`, because the rule merges the imports of every namespace block in `registries.php` into the first one.
+- `composer pest:coverage` fails below 89% line coverage. The `SupportPackageNotFoundException` branches of `Discover` run only in the subprocess of the exception test, where coverage is not collected, so 100% is out of reach without restructuring that test. `composer pest:mutate` runs Pest's mutation testing and is not part of `composer test` or CI.
+- `phpunit.xml.dist` fails the run on a risky test and on a warning raised by this repo's own code. Pest 3 ignores PHPUnit's `failOnDeprecation`: a test that triggers a deprecation is counted as `deprecated` and the exit code stays 0. `vendor/bin/pest --display-deprecations` shows where each one comes from.
+- CI (`.github/workflows/ci.yml`) runs on pull requests and pushes to `1.x`: the tests on PHP 8.2, 8.3, 8.4, 8.5 and 8.6, each with the lowest and the highest versions the constraints allow; then on PHP 8.2 the coverage minimum, PHPStan, Psalm, Rector, php-cs-fixer, `composer validate --strict` and `composer normalize --dry-run` (keep `composer.json` in normalized key order).
+- The dev tools are the newest majors that run on PHP 8.2: Pest 3 (PHPUnit 11), PHPStan 2, Psalm 7, Rector 2 and php-cs-fixer 3. Pest 4 needs PHP 8.3. Checked on PHP 8.6: pest, phpstan, psalm and rector work, and php-cs-fixer stops because it knows PHP syntax only up to 8.5 (`PHP_CS_FIXER_IGNORE_ENV=1` overrides that).
 
 ## Architecture
 
@@ -37,7 +41,7 @@ composer phpcs           # dry run; composer phpcs:fix applies
 - `x(bool $singleton = false): ?object` (`cache()`, `container()`, `eventDispatcher()`, `httpClient()`, `httpRequestFactory()`, `log()` and so on) returns a built instance or `null`.
 - `xs(): array` (`caches()`, `containers()` and so on) returns the `CandidateEntity` of every installed implementation without building any.
 
-Every method does the same three things: name its registry class as a string and throw `SupportPackageNotFoundException` if `class_exists` fails; lazily store that registry's `candidates()` (singular methods) or `allCandidates()` (plural methods) in a static array keyed by the PSR interface name; hand off to the private `discover()`, `singleton()` or `discoveries()`. The singular methods first call the registry's `using()` and return that instance when there is one, which is how `Registry::use($instance)` overrides discovery.
+Every method does the same three things: name its registry class as a string and throw `SupportPackageNotFoundException` unless a class of that name extends `Implementation` (`is_a($name, Implementation::class, true)`), so a foreign class at a registry's name counts as a missing support package; lazily store that registry's `candidates()` (singular methods) or `allCandidates()` (plural methods) in a static array keyed by the PSR interface name; hand off to the private `discover()`, `singleton()` or `discoveries()`. The singular methods first call the registry's `using()` and return that instance when there is one, which is how `Registry::use($instance)` overrides discovery.
 
 `discover()` walks the collection in order and takes the first candidate for which `Composer\InstalledVersions::satisfies()` accepts the package name and version constraint. It never checks that the implementation class exists. Any `Throwable` (a package Composer has never heard of, a builder that fails) is swallowed and the loop moves on.
 
@@ -58,8 +62,8 @@ The return types are `?object` and the PSR interfaces appear only as strings and
 Supporting classes:
 
 - `Implementations\Implementation` (abstract) and `Contracts\Implementations\ImplementationContract`: the base of every registry. `add()`, `prefer()` and `set()` forward to `static::candidates()`; subclasses supply `candidates()` and `allCandidates()`. `using()` returns `null` here so that registries released before 1.3, which do not override it, keep working.
-- `Entities\CandidateEntity`: package name, version constraint, builder closure.
-- `Collections\CandidatesCollection`: ordered map keyed by package name, so adding a package that is already present replaces it. The constructor and `create()` re-key the array they are given by package name, whatever its keys were. `get()` returns `null` for a package that is not present. `prefer()` moves an entry to the front.
+- `Entities\CandidateEntity`: a readonly class holding package name, version constraint and builder closure. `build()` throws a `TypeError` that names the package when the builder returns anything but an object.
+- `Collections\CandidatesCollection`: ordered map keyed by package name, so adding a package that is already present replaces it. The constructor and `create()` re-key the array they are given by package name, whatever its keys were. `add()` returns the entity it was given. `get()` returns `null` for a package that is not present. `prefer()` moves an entry to the front.
 
 ## Coupling with the registry repos
 
@@ -80,6 +84,6 @@ Every package in the suite maps `PsrDiscovery\` to its own `src/`, and this clas
 
 ## Conventions
 
-Enforced on `src/` by php-cs-fixer and rector, so run `composer phpcs:fix` instead of formatting by hand: `declare(strict_types=1)`, `final` classes, Yoda comparisons, `! $x` spacing, static closures, trailing commas in multiline lists, and class members sorted alphabetically within their visibility group (a new method goes in alphabetical position, not at the end).
+Enforced by php-cs-fixer (`src/` and `tests/`) and rector (`src/`), so run `composer phpcs:fix` instead of formatting by hand: `declare(strict_types=1)`, `final` classes, Yoda comparisons, `! $x` spacing, static closures, trailing commas in multiline lists, and class members sorted alphabetically within their visibility group (a new method goes in alphabetical position, not at the end). Static closures are not enforced in `tests/`, where Pest binds each test closure to the test case. Psalm reports a method that overrides or implements another without `#[Override]`.
 
 Commit subjects in the history use `feat:`, `fix:`, `chore:`, `docs:`, `change:` and `release: X.Y.Z`. `CHANGELOG.md` follows Keep a Changelog and credits the contributor and PR. Releases are tagged `X.Y.Z` on `1.x`.
