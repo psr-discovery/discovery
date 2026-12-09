@@ -474,7 +474,7 @@ final class Discover implements DiscoverContract
     }
 
     /**
-     * Discover an interface implementation from a list of well-known classes.
+     * Discover an interface implementation from a list of well-known packages.
      *
      * @param string $interface The interface to discover.
      *
@@ -514,7 +514,7 @@ final class Discover implements DiscoverContract
     }
 
     /**
-     * Discover all available interface implementations from a list of well-known classes.
+     * Discover all available interface implementations from a list of well-known packages.
      *
      * @param string $interface The interface to discover.
      *
@@ -557,7 +557,7 @@ final class Discover implements DiscoverContract
     }
 
     /**
-     * Discover an interface implementation from a list of well-known classes, and cache the resulting instance.
+     * Discover an interface implementation from a list of well-known packages, and cache the resulting instance.
      *
      * @param string $interface The interface to discover.
      *
