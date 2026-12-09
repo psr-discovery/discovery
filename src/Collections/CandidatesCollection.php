@@ -33,7 +33,7 @@ final class CandidatesCollection
 
     public function add(
         CandidateEntity $candidate,
-    ): ?object {
+    ): CandidateEntity {
         return $this->candidates[$candidate->getPackage()] = $candidate;
     }
 
@@ -68,21 +68,18 @@ final class CandidatesCollection
         string $candidate,
     ): void {
         $candidates = $this->candidates;
-        $candidate = trim($candidate);
+        $package = trim($candidate);
 
-        if ('' === $candidate || ! array_key_exists($candidate, $candidates)) {
+        if ('' === $package || ! array_key_exists($package, $candidates)) {
             return;
         }
 
-        /**
-         * @var CandidateEntity $candidate
-         */
-        $candidate = $candidates[$candidate];
+        $preferred = $candidates[$package];
 
-        unset($candidates[$candidate->getPackage()]);
+        unset($candidates[$package]);
 
         $candidates = array_reverse($candidates, true);
-        $candidates[$candidate->getPackage()] = $candidate;
+        $candidates[$package] = $preferred;
         $this->candidates = array_reverse($candidates, true);
     }
 
@@ -100,9 +97,6 @@ final class CandidatesCollection
         return true;
     }
 
-    /**
-     * @param CandidatesCollection $candidates
-     */
     public function set(
         self $candidates,
     ): void {
