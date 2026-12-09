@@ -21,11 +21,14 @@ composer rector          # dry run; composer rector:fix applies
 composer phpcs           # dry run; composer phpcs:fix applies
 ```
 
-- Tests live in `tests/Unit/DiscoverTest.php`. The registries are not dev dependencies, so `tests/Fixtures/registries.php` declares a stub registry at each real class name (`PsrDiscovery\Implementations\Psr6\Caches` and so on). The test file requires it by hand because those namespaces sit outside `PsrDiscovery\Tests\`. Candidates in tests use `composer/semver`, which is always installed. `Discover` keeps static state, so `beforeEach` resets it by reflection.
+- Tests live under `tests/Unit/`, one file per class: `DiscoverTest.php`, `Collections/CandidatesCollectionTest.php`, `Entities/CandidateEntityTest.php`, `Implementations/ImplementationTest.php` and `Exceptions/SupportPackageNotFoundExceptionTest.php`.
+- The registries are not dev dependencies, so `tests/Fixtures/registries.php` declares a stub at each real class name (`PsrDiscovery\Implementations\Psr6\Caches` and so on), each extending `StubRegistry`. Test files require it by hand because those namespaces sit outside `PsrDiscovery\Tests\`. `LegacyRegistry` has the shape of a registry released before 1.3: it does not override `using()`.
+- Once the stubs are loaded, no test in that process can see a missing registry. The exception test therefore runs `tests/Fixtures/unsupported.php` in a separate PHP process and expects every `DiscoverContract` method to throw `SupportPackageNotFoundException`.
+- Candidates in tests use `composer/semver`, which is always installed. `Discover` keeps static state, so `beforeEach` resets it by reflection.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
 - php-cs-fixer, rector, phpstan and psalm only look at `src/`. Nothing lints or analyses `tests/`.
 - CI (`.github/workflows/`) runs one workflow per tool on PRs and pushes to `1.x`, on PHP 8.2 only, plus `composer validate` and `composer normalize` (keep `composer.json` in normalized key order).
-- The dev tools are old majors (Pest 2, PHPStan 1, Psalm 5, Rector 0.15). Psalm 5 caps PHP at 8.3, so on newer PHP `composer install` fails unless you add `--ignore-platform-req=php`. Seen on PHP 8.6: pest and phpstan work (Pest marks every test "deprecated" because of vendor deprecation notices, exit code 0), psalm and rector crash inside vendor code, and php-cs-fixer refuses to run without `PHP_CS_FIXER_IGNORE_ENV=1`. Treat CI as the reference for psalm and rector.
+- The dev tools are old majors (Pest 2, PHPStan 1, Psalm 5, Rector 0.15). Psalm 5 caps PHP at 8.3, so on newer PHP `composer install` fails unless you add `--ignore-platform-req=php`. Seen on PHP 8.6: pest and phpstan work (Pest marks every test "deprecated" because of vendor deprecation notices, exit code 0), and php-cs-fixer refuses to run without `PHP_CS_FIXER_IGNORE_ENV=1`. Psalm crashes in two places in its own code (`ConstantTypeResolver::getLiteralTypeFromScalarValue()` meets an enum-valued class constant, and `ErrorHandler` turns deprecation notices into exceptions) and runs once both are patched in the gitignored `vendor/` copy. Rector cannot run at all: its bundled PHPStan phar is a fatal error on load. Treat CI as the reference for rector, and for psalm unless you patch it.
 
 ## Architecture
 
@@ -56,7 +59,7 @@ Supporting classes:
 
 - `Implementations\Implementation` (abstract) and `Contracts\Implementations\ImplementationContract`: the base of every registry. `add()`, `prefer()` and `set()` forward to `static::candidates()`; subclasses supply `candidates()` and `allCandidates()`. `using()` returns `null` here so that registries released before 1.3, which do not override it, keep working.
 - `Entities\CandidateEntity`: package name, version constraint, builder closure.
-- `Collections\CandidatesCollection`: ordered map keyed by package name, so adding a package that is already present replaces it. `prefer()` moves an entry to the front.
+- `Collections\CandidatesCollection`: ordered map keyed by package name, so adding a package that is already present replaces it. The constructor and `create()` re-key the array they are given by package name, whatever its keys were. `get()` returns `null` for a package that is not present. `prefer()` moves an entry to the front.
 
 ## Coupling with the registry repos
 
