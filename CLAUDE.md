@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`psr-discovery/discovery` is the core of the [PSR Discovery](https://github.com/psr-discovery) suite: the `Discover` facade, the candidate model, and the abstract base class that registries extend. It knows how to discover. The lists of what can be discovered live in six separate `psr-discovery/*-implementations` repos, which require this package (`^1.0`; `^1.1` for `http-factory-implementations`). This package requires none of them and no `psr/*` package, only `composer/semver`.
+`psr-discovery/discovery` is the core of the [PSR Discovery](https://github.com/psr-discovery) suite: the `Discover` facade, the candidate model, and the abstract base class that registries extend. It knows how to discover. The lists of what can be discovered live in six separate `psr-discovery/*-implementations` repos, which require this package (`^1.3`). This package requires none of them and no `psr/*` package, only `composer/semver`.
 
 ## Commands
 
@@ -71,7 +71,7 @@ Every package in the suite maps `PsrDiscovery\` to its own `src/`, and this clas
 | `log()` / `logs()` | `...\Psr3\Logs` | `log-implementations` |
 
 - `Implementation`, `ImplementationContract`, `CandidatesCollection` and `CandidateEntity` are extended or called by six released packages under a `^1` constraint. Changing a signature there is a breaking change for all of them.
-- Adding a discovery method or a new PSR starts here: add the interface constant and the method pair to `Discover`, declare them in `DiscoverContract`, document them in `README.md`, and release. Only then can the registry repo ship the class and raise its `psr-discovery/discovery` constraint to that release (`http-factory-implementations` did this with `^1.1`). A brand-new package also has to be added to `psr-discovery/all`.
+- Adding a discovery method or a new PSR starts here: add the interface constant and the method pair to `Discover`, declare them in `DiscoverContract`, document them in `README.md`, and release. Only then can the registry repo ship the class and raise its `psr-discovery/discovery` constraint to that release (all six did this with `^1.3`, for `using()`). A brand-new package also has to be added to `psr-discovery/all`.
 - To try a change against a registry, add a gitignored `composer.local.json` in the registry repo with `{"repositories": [{"type": "path", "url": "../discovery"}]}` and run `composer update psr-discovery/discovery` there. The merge plugin picks the file up and symlinks this checkout in as `1.x-dev`.
 
 ## Conventions
