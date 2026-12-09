@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr11\Containers;
@@ -19,15 +20,15 @@ use PsrDiscovery\Tests\Fixtures\StubRegistry;
 
 require_once __DIR__ . '/../Fixtures/registries.php';
 
-function installedCandidate(Closure $builder): CandidateEntity
+function installedCandidate(Closure $builder, string $package = 'composer/semver'): CandidateEntity
 {
-    return CandidateEntity::create('composer/semver', '^3.0', $builder);
+    return CandidateEntity::create($package, '*', $builder);
 }
 
 beforeEach(function (): void {
     $discover = new ReflectionClass(Discover::class);
 
-    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons'] as $property) {
+    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons', 'snapshots'] as $property) {
         $discover->getProperty($property)->setValue(null, []);
     }
 
@@ -97,4 +98,50 @@ it('builds the first installed candidate when its registry is using nothing', fu
 
 it('reports nothing in use for a registry that does not track an instance', function (): void {
     expect(LegacyRegistry::using())->toBeNull();
+});
+
+it('discovers again after its registry prefers another candidate', function (): void {
+    $first = new stdClass();
+    $second = new stdClass();
+    Logs::add(installedCandidate(static fn (): object => $first));
+    Logs::add(installedCandidate(static fn (): object => $second, 'pestphp/pest'));
+
+    expect(Discover::log())->toBe($first);
+
+    Logs::prefer('pestphp/pest');
+
+    expect(Discover::log())->toBe($second);
+});
+
+it('discovers again after its registry replaces its candidates', function (): void {
+    $first = new stdClass();
+    $second = new stdClass();
+    Logs::add(installedCandidate(static fn (): object => $first));
+
+    expect(Discover::log())->toBe($first);
+
+    Logs::set(CandidatesCollection::create([
+        'pestphp/pest' => installedCandidate(static fn (): object => $second, 'pestphp/pest'),
+    ]));
+
+    expect(Discover::log())->toBe($second);
+});
+
+it('hands out a new singleton after its registry prefers another candidate', function (): void {
+    $first = new stdClass();
+    $second = new stdClass();
+    Logs::add(installedCandidate(static fn (): object => $first));
+    Logs::add(installedCandidate(static fn (): object => $second, 'pestphp/pest'));
+
+    expect(Discover::log(singleton: true))->toBe($first);
+
+    Logs::prefer('pestphp/pest');
+
+    expect(Discover::log(singleton: true))->toBe($second);
+});
+
+it('keeps its singleton while the candidates are unchanged', function (): void {
+    Logs::add(installedCandidate(static fn (): object => new stdClass()));
+
+    expect(Discover::log(singleton: true))->toBe(Discover::log(singleton: true));
 });

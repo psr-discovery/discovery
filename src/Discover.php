@@ -87,6 +87,11 @@ final class Discover implements DiscoverContract
      */
     private static array $singletons = [];
 
+    /**
+     * @var array<string, CandidateEntity>[]
+     */
+    private static array $snapshots = [];
+
     public static function cache(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
@@ -458,6 +463,8 @@ final class Discover implements DiscoverContract
      */
     private static function discover(string $interface): ?object
     {
+        self::forgetStale($interface);
+
         // If we've already discovered an implementation, return it.
         if (isset(self::$discovered[$interface])) {
             return self::$discovered[$interface]->build();
@@ -516,6 +523,18 @@ final class Discover implements DiscoverContract
         return $discovered;
     }
 
+    private static function forgetStale(string $interface): void
+    {
+        $candidates = isset(self::$candidates[$interface]) ? self::$candidates[$interface]->all() : [];
+
+        if (isset(self::$snapshots[$interface]) && $candidates === self::$snapshots[$interface]) {
+            return;
+        }
+
+        self::$snapshots[$interface] = $candidates;
+        unset(self::$discovered[$interface], self::$singletons[$interface]);
+    }
+
     /**
      * Discover an interface implementation from a list of well-known classes, and cache the resulting instance.
      *
@@ -527,6 +546,8 @@ final class Discover implements DiscoverContract
      */
     private static function singleton(string $interface): ?object
     {
+        self::forgetStale($interface);
+
         // If we've already discovered an implementation, return it.
         if (isset(self::$singletons[$interface])) {
             return self::$singletons[$interface];
