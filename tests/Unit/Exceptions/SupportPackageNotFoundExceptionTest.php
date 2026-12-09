@@ -6,9 +6,9 @@ use PsrDiscovery\Contracts\DiscoverContract;
 use PsrDiscovery\Exceptions\SupportPackageNotFoundException;
 
 it('names the interface and the package in its message', function (): void {
-    $exception = new SupportPackageNotFoundException('Psr\\Log\\LoggerInterface', 'psr-discovery/log-implementations');
+    $exception = new SupportPackageNotFoundException('Psr\Log\LoggerInterface', 'psr-discovery/log-implementations');
 
-    expect($exception->getMessage())->toBe('Discovery of Psr\\Log\\LoggerInterface implementations requires the psr-discovery/log-implementations package');
+    expect($exception->getMessage())->toBe('Discovery of Psr\Log\LoggerInterface implementations requires the psr-discovery/log-implementations package');
 });
 
 it('is thrown by every Discover method when no support package is installed', function (): void {

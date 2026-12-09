@@ -7,16 +7,11 @@ use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr11\Containers;
 use PsrDiscovery\Implementations\Psr14\EventDispatchers;
-use PsrDiscovery\Implementations\Psr17\RequestFactories;
-use PsrDiscovery\Implementations\Psr17\ResponseFactories;
-use PsrDiscovery\Implementations\Psr17\StreamFactories;
-use PsrDiscovery\Implementations\Psr17\UploadedFileFactories;
-use PsrDiscovery\Implementations\Psr17\UriFactories;
+use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, StreamFactories, UploadedFileFactories, UriFactories};
 use PsrDiscovery\Implementations\Psr18\Clients;
 use PsrDiscovery\Implementations\Psr3\Logs;
 use PsrDiscovery\Implementations\Psr6\Caches;
-use PsrDiscovery\Tests\Fixtures\LegacyRegistry;
-use PsrDiscovery\Tests\Fixtures\StubRegistry;
+use PsrDiscovery\Tests\Fixtures\{LegacyRegistry, StubRegistry};
 
 require_once __DIR__ . '/../Fixtures/registries.php';
 
