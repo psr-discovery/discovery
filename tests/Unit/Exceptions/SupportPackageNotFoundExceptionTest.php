@@ -18,3 +18,11 @@ it('is thrown by every Discover method when no support package is installed', fu
     expect(array_keys($thrown))->toBe(get_class_methods(DiscoverContract::class));
     expect(array_unique(array_values($thrown)))->toBe([SupportPackageNotFoundException::class]);
 });
+
+it('is thrown by every Discover method when the class at a registry name is not a registry', function (): void {
+    $command = escapeshellarg(PHP_BINARY) . ' -d display_errors=0 ' . escapeshellarg(__DIR__ . '/../../Fixtures/foreign.php');
+    $thrown = json_decode((string) shell_exec($command), true);
+
+    expect(array_keys($thrown))->toBe(get_class_methods(DiscoverContract::class));
+    expect(array_unique(array_values($thrown)))->toBe([SupportPackageNotFoundException::class]);
+});

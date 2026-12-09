@@ -10,6 +10,7 @@ use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\DiscoverContract;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Exceptions\SupportPackageNotFoundException;
+use PsrDiscovery\Implementations\Implementation;
 
 use Throwable;
 
@@ -96,7 +97,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');
         }
 
@@ -119,7 +120,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');
         }
 
@@ -132,7 +133,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr11\Containers';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-11 Container', 'psr-discovery/container-implementations');
         }
 
@@ -155,7 +156,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr11\Containers';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-11 Container', 'psr-discovery/container-implementations');
         }
 
@@ -168,7 +169,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr14\EventDispatchers';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
         }
 
@@ -191,7 +192,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr14\EventDispatchers';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
         }
 
@@ -204,7 +205,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr18\Clients';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
         }
 
@@ -227,7 +228,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr18\Clients';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
         }
 
@@ -240,7 +241,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\RequestFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -253,7 +254,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\RequestFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -276,7 +277,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\ResponseFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -289,7 +290,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\ResponseFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -312,7 +313,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\StreamFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -325,7 +326,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\StreamFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -348,7 +349,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UploadedFileFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -361,7 +362,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UploadedFileFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -384,7 +385,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UriFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -397,7 +398,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UriFactories';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
         }
 
@@ -420,7 +421,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr3\Logs';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-3 Logger', 'psr-discovery/log-implementations');
         }
 
@@ -443,7 +444,7 @@ final class Discover implements DiscoverContract
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr3\Logs';
 
-        if (! class_exists($implementationsPackage)) {
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-3 Logger', 'psr-discovery/log-implementations');
         }
 

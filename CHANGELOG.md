@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   `CandidatesCollection::get()` no longer raises an "Undefined array key" warning for a package the collection does not hold.
 -   `CandidatesCollection` now keys its entries by package name whatever keys it is created with, so a plain list of candidates works with `has()`, `get()`, `prefer()` and `add()`.
 -   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
+-   `Discover` now throws `SupportPackageNotFoundException` when the class it finds under a support library's name does not extend `Implementation`, instead of failing with a "Call to undefined method" error.
 
 ## [1.2.0] - 2024-12-05
 
