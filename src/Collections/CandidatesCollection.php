@@ -53,7 +53,9 @@ final class CandidatesCollection
     public function get(
         string $package,
     ): ?CandidateEntity {
-        return $this->candidates[$package] ?? null;
+        $candidate = $this->candidates[$package] ?? null;
+
+        return $candidate instanceof CandidateEntity ? $candidate : null;
     }
 
     public function has(
