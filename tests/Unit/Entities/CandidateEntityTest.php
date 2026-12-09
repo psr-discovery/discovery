@@ -29,3 +29,10 @@ it('runs its builder on every build', function (): void {
 
     expect($candidate->build())->not->toBe($candidate->build());
 });
+
+it('names the package when its builder returns no object', function (): void {
+    $candidate = CandidateEntity::create('vendor/a', '^1.0', static fn (): mixed => null);
+
+    expect(static fn (): object => $candidate->build())
+        ->toThrow(TypeError::class, 'The builder for vendor/a returned null instead of an object.');
+});

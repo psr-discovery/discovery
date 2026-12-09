@@ -6,6 +6,11 @@ namespace PsrDiscovery\Entities;
 
 use Closure;
 use Stringable;
+use TypeError;
+
+use function get_debug_type;
+use function is_object;
+use function sprintf;
 
 final class CandidateEntity implements Stringable
 {
@@ -21,12 +26,15 @@ final class CandidateEntity implements Stringable
         return $this->package . '@' . $this->version;
     }
 
-    /**
-     * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
-     */
     public function build(): object
     {
-        return ($this->builder)();
+        $instance = ($this->builder)();
+
+        if (! is_object($instance)) {
+            throw new TypeError(sprintf('The builder for %s returned %s instead of an object.', $this->package, get_debug_type($instance)));
+        }
+
+        return $instance;
     }
 
     public function getPackage(): string
