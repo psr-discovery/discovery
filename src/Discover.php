@@ -104,7 +104,7 @@ final class Discover implements DiscoverContract
 
     public static function caches(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Cache';
+        $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
 
         if (! class_exists($implementationsPackage)) {
             throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');

@@ -13,15 +13,15 @@ composer install
 composer test            # pest, phpstan, psalm, rector (dry run), phpcs (dry run), in that order
 composer pest            # tests only, random order
 composer pest:coverage   # needs pcov or xdebug
-vendor/bin/pest tests/Unit/SomeTest.php
-vendor/bin/pest --filter "name of the test"
+vendor/bin/pest tests/Unit/DiscoverTest.php
+vendor/bin/pest --filter "lists the installed candidates"
 composer phpstan         # level max + strict rules
 composer psalm           # errorLevel 1
 composer rector          # dry run; composer rector:fix applies
 composer phpcs           # dry run; composer phpcs:fix applies
 ```
 
-- There are no tests yet (`tests/Unit/.gitkeep`): `composer pest` prints "No tests found" and exits 0. The registries are not dev dependencies, so inside this repo every `Discover::x()` call throws `SupportPackageNotFoundException`. The only test file in the suite is `tests/Unit/Implementations/Psr18/ClientsTest.php` in the sibling `http-client-implementations` repo.
+- Tests live in `tests/Unit/DiscoverTest.php`. The registries are not dev dependencies, so `tests/Fixtures/registries.php` declares a stub registry at each real class name (`PsrDiscovery\Implementations\Psr6\Caches` and so on). The test file requires it by hand because those namespaces sit outside `PsrDiscovery\Tests\`. Candidates in tests use `composer/semver`, which is always installed. `Discover` keeps static state, so `beforeEach` resets it by reflection.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
 - php-cs-fixer, rector, phpstan and psalm only look at `src/`. Nothing lints or analyses `tests/`.
 - `composer mutate` is defined but Infection is not a dev dependency, so it fails.
@@ -83,6 +83,5 @@ Commit subjects in the history use `feat:`, `fix:`, `chore:`, `docs:`, `change:`
 
 ## Known defects (confirmed 2026-12-08; delete entries as they are fixed)
 
-- `Discover::caches()` (`src/Discover.php:107`) looks for `Psr6\Cache`; the class is `Psr6\Caches`, as `cache()` has it. `caches()` therefore always throws `SupportPackageNotFoundException`.
 - `discover()` stores the candidate in `$discovered` before calling `build()`. If the builder throws and no later candidate matches, the next call rebuilds it outside the `try` and the exception escapes.
 - The README's "Using a Specific Implementation" example passes a package name to a registry's `use()`, which takes an instance.
