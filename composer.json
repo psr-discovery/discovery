@@ -72,15 +72,15 @@
         }
     },
     "scripts": {
-        "pest:coverage": "@php vendor/bin/pest --order-by random --compact --coverage",
         "pest": "@php vendor/bin/pest --order-by random --compact",
-        "phpcs:fix": "@php vendor/bin/php-cs-fixer fix src",
+        "pest:coverage": "@php vendor/bin/pest --order-by random --compact --coverage",
         "phpcs": "@php vendor/bin/php-cs-fixer fix src --dry-run --diff",
+        "phpcs:fix": "@php vendor/bin/php-cs-fixer fix src",
         "phpstan": "@php vendor/bin/phpstan analyze",
-        "psalm:fix": "@php vendor/bin/psalter --issues=all",
         "psalm": "@php vendor/bin/psalm",
-        "rector:fix": "@php vendor/bin/rector process",
+        "psalm:fix": "@php vendor/bin/psalter --issues=all",
         "rector": "@php vendor/bin/rector process --dry-run",
+        "rector:fix": "@php vendor/bin/rector process",
         "test": [
             "@pest",
             "@phpstan",
