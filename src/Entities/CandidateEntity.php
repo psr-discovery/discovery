@@ -14,7 +14,7 @@ use function get_debug_type;
 use function is_object;
 use function sprintf;
 
-final class CandidateEntity implements Stringable
+final readonly class CandidateEntity implements Stringable
 {
     public function __construct(
         private string $package,

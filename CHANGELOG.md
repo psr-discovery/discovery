@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changes
 
 -   `Discover` now returns the instance a support library was given through `use()`, for example `Clients::use($client)`, instead of ignoring it. Support libraries report that instance through a new `using()` method. `Implementation::using()` returns `null` by default, so support library releases that predate it keep working unchanged.
+-   `CandidateEntity` is now a `readonly` class.
 -   `CandidatesCollection::add()` now declares that it returns the `CandidateEntity` it was given. It never returned `null`.
 
 ### Fixes
