@@ -13,6 +13,8 @@ use PsrDiscovery\Exceptions\SupportPackageNotFoundException;
 
 use Throwable;
 
+use function is_object;
+
 final class Discover implements DiscoverContract
 {
     /**
@@ -93,6 +95,12 @@ final class Discover implements DiscoverContract
             throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');
         }
 
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
+        }
+
         self::$candidates[self::PSR_CACHE] ??= $implementationsPackage::candidates();
 
         if ($singleton) {
@@ -121,6 +129,12 @@ final class Discover implements DiscoverContract
 
         if (! class_exists($implementationsPackage)) {
             throw new SupportPackageNotFoundException('PSR-11 Container', 'psr-discovery/container-implementations');
+        }
+
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
         }
 
         self::$candidates[self::PSR_CONTAINER] ??= $implementationsPackage::candidates();
@@ -153,6 +167,12 @@ final class Discover implements DiscoverContract
             throw new SupportPackageNotFoundException('PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
         }
 
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
+        }
+
         self::$candidates[self::PSR_EVENT_DISPATCHER] ??= $implementationsPackage::candidates();
 
         if ($singleton) {
@@ -181,6 +201,12 @@ final class Discover implements DiscoverContract
 
         if (! class_exists($implementationsPackage)) {
             throw new SupportPackageNotFoundException('PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
+        }
+
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
         }
 
         self::$candidates[self::PSR_HTTP_CLIENT] ??= $implementationsPackage::candidates();
@@ -226,6 +252,12 @@ final class Discover implements DiscoverContract
             throw new SupportPackageNotFoundException('PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
         }
 
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
+        }
+
         self::$candidates[self::PSR_HTTP_REQUEST_FACTORY] ??= $implementationsPackage::candidates();
 
         if ($singleton) {
@@ -254,6 +286,12 @@ final class Discover implements DiscoverContract
 
         if (! class_exists($implementationsPackage)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
+        }
+
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
         }
 
         self::$candidates[self::PSR_HTTP_RESPONSE_FACTORY] ??= $implementationsPackage::candidates();
@@ -286,6 +324,12 @@ final class Discover implements DiscoverContract
             throw new SupportPackageNotFoundException('PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
         }
 
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
+        }
+
         self::$candidates[self::PSR_HTTP_STREAM_FACTORY] ??= $implementationsPackage::candidates();
 
         if ($singleton) {
@@ -314,6 +358,12 @@ final class Discover implements DiscoverContract
 
         if (! class_exists($implementationsPackage)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
+        }
+
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
         }
 
         self::$candidates[self::PSR_HTTP_UPLOADED_FILE_FACTORY] ??= $implementationsPackage::candidates();
@@ -346,6 +396,12 @@ final class Discover implements DiscoverContract
             throw new SupportPackageNotFoundException('PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
         }
 
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
+        }
+
         self::$candidates[self::PSR_HTTP_URI_FACTORY] ??= $implementationsPackage::candidates();
 
         if ($singleton) {
@@ -361,6 +417,12 @@ final class Discover implements DiscoverContract
 
         if (! class_exists($implementationsPackage)) {
             throw new SupportPackageNotFoundException('PSR-3 Logger', 'psr-discovery/log-implementations');
+        }
+
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
         }
 
         self::$candidates[self::PSR_LOG] ??= $implementationsPackage::candidates();

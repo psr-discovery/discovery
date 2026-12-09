@@ -34,4 +34,9 @@ abstract class Implementation implements ImplementationContract
     {
         static::candidates()->set($candidates);
     }
+
+    public static function using(): ?object
+    {
+        return null;
+    }
 }

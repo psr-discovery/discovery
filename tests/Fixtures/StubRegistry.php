@@ -14,6 +14,11 @@ abstract class StubRegistry extends Implementation
      */
     private static array $collections = [];
 
+    /**
+     * @var array<class-string, object>
+     */
+    private static array $instances = [];
+
     public static function allCandidates(): CandidatesCollection
     {
         return static::candidates();
@@ -27,5 +32,16 @@ abstract class StubRegistry extends Implementation
     public static function reset(): void
     {
         self::$collections = [];
+        self::$instances = [];
+    }
+
+    public static function use(object $instance): void
+    {
+        self::$instances[static::class] = $instance;
+    }
+
+    public static function using(): ?object
+    {
+        return self::$instances[static::class] ?? null;
     }
 }

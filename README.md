@@ -232,23 +232,26 @@ Note that assigning a preferred implementation will give it priority over the de
 
 ## Using a Specific Implementation
 
-If you wish to force a specific implementation and ignore the rest of the discovery candidates, you can use the `use()` on any installed discovery support libraries.
+If you wish to skip discovery and supply the implementation yourself, pass an instance to `use()` on any installed discovery support library.
 
-Example using `psr-discovery/http-factories-implementations`:
+Example using `psr-discovery/http-factory-implementations`:
 
 ```php
+use Nyholm\Psr7\Factory\Psr17Factory;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Implementations\Psr17\RequestFactories;
 
-// Only discover a specific implementation of PSR-17.
-RequestFactories::use('nyholm/psr7');
+// Use this instance instead of discovering one.
+RequestFactories::use(new Psr17Factory());
 
-// Return an instance of Nyholm\Psr7\Factory\Psr17Factory,
-// or null if it is not available.
+// Returns the instance passed to use().
 $factory = Discover::httpRequestFactory();
+
+// Pass null to return to normal discovery.
+RequestFactories::use(null);
 ```
 
-This will cause the discovery method to return the preferred implementation if it is available, otherwise, it will return `null`.
+The discovery method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. This requires version 1.3 or later of both `psr-discovery/discovery` and the support library.
 
 ---
 

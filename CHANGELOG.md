@@ -6,10 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changes
+
+-   `Discover` now returns the instance a support library was given through `use()`, for example `Clients::use($client)`, instead of ignoring it. Support libraries report that instance through a new `using()` method. `Implementation::using()` returns `null` by default, so support library releases that predate it keep working unchanged.
+
 ### Fixes
 
 -   `Discover::caches()` no longer throws `SupportPackageNotFoundException` when `psr-discovery/cache-implementations` is installed. It was looking for a registry class named `Cache` instead of `Caches`.
 -   A candidate whose builder throws is no longer remembered as the discovered implementation, so the exception cannot escape from a later call.
+-   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
 
 ## [1.2.0] - 2024-12-05
 
