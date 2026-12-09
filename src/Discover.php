@@ -411,9 +411,10 @@ final class Discover implements DiscoverContract
             /** @var CandidateEntity $candidateEntity */
             try {
                 if (Composer::satisfies(new Version(), $candidateEntity->getPackage(), $candidateEntity->getVersion())) {
+                    $instance = $candidateEntity->build();
                     self::$discovered[$interface] = $candidateEntity;
 
-                    return $candidateEntity->build();
+                    return $instance;
                 }
             } catch (Throwable) {
             }

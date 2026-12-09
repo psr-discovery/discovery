@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Fixes
 
 -   `Discover::caches()` no longer throws `SupportPackageNotFoundException` when `psr-discovery/cache-implementations` is installed. It was looking for a registry class named `Cache` instead of `Caches`.
+-   A candidate whose builder throws is no longer remembered as the discovered implementation, so the exception cannot escape from a later call.
 
 ## [1.2.0] - 2024-12-05
 

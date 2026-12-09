@@ -83,5 +83,4 @@ Commit subjects in the history use `feat:`, `fix:`, `chore:`, `docs:`, `change:`
 
 ## Known defects (confirmed 2026-12-08; delete entries as they are fixed)
 
-- `discover()` stores the candidate in `$discovered` before calling `build()`. If the builder throws and no later candidate matches, the next call rebuilds it outside the `try` and the exception escapes.
 - The README's "Using a Specific Implementation" example passes a package name to a registry's `use()`, which takes an instance.

@@ -52,3 +52,10 @@ it('lists the installed candidates of its registry', function (string $method, s
 
     expect(Discover::{$method}())->toBe([$candidate]);
 })->with('plural methods');
+
+it('does not remember a candidate whose builder failed', function (): void {
+    Caches::add(installedCandidate(static fn (): object => throw new RuntimeException('cannot build')));
+
+    expect(Discover::cache())->toBeNull();
+    expect(Discover::cache())->toBeNull();
+});
