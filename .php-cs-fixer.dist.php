@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
-return (new PhpCsFixer\Config())
+use PhpCsFixer\Config;
+use PhpCsFixer\Config\RuleCustomisationPolicyInterface;
+use PhpCsFixer\Finder;
+
+return (new Config())
     ->setRiskyAllowed(true)
     ->setRules([
         'array_indentation' => true,
@@ -15,7 +19,8 @@ return (new PhpCsFixer\Config())
         'blank_line_after_opening_tag' => true,
         'blank_line_before_statement' => true,
         'blank_line_between_import_groups' => true,
-        'braces' => true,
+        'blank_lines_before_namespace' => true,
+        'braces_position' => ['control_structures_opening_brace' => 'same_line', 'functions_opening_brace' => 'next_line_unless_newline_at_signature_end', 'anonymous_functions_opening_brace' => 'same_line', 'classes_opening_brace' => 'next_line_unless_newline_at_signature_end', 'anonymous_classes_opening_brace' => 'same_line', 'allow_single_line_empty_anonymous_classes' => true, 'allow_single_line_anonymous_functions' => true],
         'cast_spaces' => true,
         'class_attributes_separation' => ['elements' => ['const' => 'one', 'method' => 'one', 'property' => 'one', 'trait_import' => 'one', 'case' => 'one']],
         'class_definition' => ['multi_line_extends_each_single_line' => true, 'single_line' => true, 'single_item_single_line' => true, 'space_before_parenthesis' => false, 'inline_constructor_arguments' => false],
@@ -25,10 +30,11 @@ return (new PhpCsFixer\Config())
         'combine_consecutive_unsets' => true,
         'combine_nested_dirname' => true,
         'comment_to_phpdoc' => ['ignored_tags' => ['codeCoverageIgnoreStart', 'codeCoverageIgnoreEnd', 'phpstan-ignore-next-line']],
-        'compact_nullable_typehint' => true,
+        'compact_nullable_type_declaration' => true,
         'concat_space' => ['spacing' => 'one'],
         'constant_case' => ['case' => 'lower'],
-        'curly_braces_position' => ['control_structures_opening_brace' => 'same_line', 'functions_opening_brace' => 'next_line_unless_newline_at_signature_end', 'anonymous_functions_opening_brace' => 'same_line', 'classes_opening_brace' => 'next_line_unless_newline_at_signature_end', 'anonymous_classes_opening_brace' => 'same_line', 'allow_single_line_empty_anonymous_classes' => true, 'allow_single_line_anonymous_functions' => true],
+        'control_structure_braces' => true,
+        'control_structure_continuation_position' => true,
         'date_time_create_from_format_call' => true,
         'date_time_immutable' => true,
         'declare_equal_normalize' => ['space' => 'none'],
@@ -46,7 +52,6 @@ return (new PhpCsFixer\Config())
         'encoding' => true,
         'ereg_to_preg' => true,
         'error_suppression' => true,
-        'escape_implicit_backslashes' => true,
         'explicit_indirect_variable' => true,
         'explicit_string_variable' => true,
         'final_class' => true,
@@ -57,7 +62,6 @@ return (new PhpCsFixer\Config())
         'fully_qualified_strict_types' => true,
         'function_declaration' => true,
         'function_to_constant' => true,
-        'function_typehint_space' => true,
         'general_phpdoc_annotation_remove' => true,
         'general_phpdoc_tag_rename' => true,
         'get_class_to_class_keyword' => true,
@@ -86,12 +90,13 @@ return (new PhpCsFixer\Config())
         'method_chaining_indentation' => true,
         'modernize_strpos' => true,
         'modernize_types_casting' => true,
+        'modifier_keywords' => true,
         'multiline_comment_opening_closing' => true,
         'multiline_whitespace_before_semicolons' => true,
         'native_function_casing' => true,
         'native_function_invocation' => true,
-        'native_function_type_declaration_casing' => true,
-        'new_with_braces' => true,
+        'native_type_declaration_casing' => true,
+        'new_with_parentheses' => true,
         'no_alias_functions' => true,
         'no_alias_language_construct_call' => true,
         'no_alternative_syntax' => true,
@@ -110,20 +115,18 @@ return (new PhpCsFixer\Config())
         'no_mixed_echo_print' => true,
         'no_multiline_whitespace_around_double_arrow' => true,
         'no_multiple_statements_per_line' => true,
-        'no_php4_constructor' => true,
         'no_short_bool_cast' => true,
         'no_singleline_whitespace_before_semicolons' => true,
         'no_space_around_double_colon' => true,
         'no_spaces_after_function_name' => true,
         'no_spaces_around_offset' => true,
-        'no_spaces_inside_parenthesis' => true,
         'no_superfluous_elseif' => true,
         'no_trailing_comma_in_singleline' => true,
+        'no_trailing_whitespace' => true,
         'no_trailing_whitespace_in_comment' => true,
         'no_trailing_whitespace_in_string' => true,
-        'no_trailing_whitespace' => true,
+        'no_unneeded_braces' => true,
         'no_unneeded_control_parentheses' => true,
-        'no_unneeded_curly_braces' => true,
         'no_unneeded_final_method' => true,
         'no_unneeded_import_alias' => true,
         'no_unreachable_default_argument_value' => true,
@@ -148,7 +151,7 @@ return (new PhpCsFixer\Config())
         'ordered_interfaces' => true,
         'ordered_traits' => true,
         'php_unit_fqcn_annotation' => true,
-        'phpdoc_add_missing_param_annotation' => ['only_untyped' => false],
+        'phpdoc_add_missing_param_annotation' => ['only_untyped' => true],
         'phpdoc_align' => ['align' => 'vertical'],
         'phpdoc_indent' => true,
         'phpdoc_inline_tag_normalizer' => true,
@@ -157,8 +160,8 @@ return (new PhpCsFixer\Config())
         'phpdoc_no_empty_return' => true,
         'phpdoc_no_package' => true,
         'phpdoc_no_useless_inheritdoc' => true,
-        'phpdoc_order_by_value' => true,
         'phpdoc_order' => true,
+        'phpdoc_order_by_value' => true,
         'phpdoc_return_self_reference' => ['replacements' => ['this' => 'self']],
         'phpdoc_scalar' => true,
         'phpdoc_separation' => true,
@@ -166,10 +169,10 @@ return (new PhpCsFixer\Config())
         'phpdoc_summary' => true,
         'phpdoc_tag_type' => true,
         'phpdoc_to_comment' => ['ignored_tags' => ['var']],
-        'phpdoc_trim_consecutive_blank_line_separation' => true,
         'phpdoc_trim' => true,
-        'phpdoc_types_order' => true,
+        'phpdoc_trim_consecutive_blank_line_separation' => true,
         'phpdoc_types' => true,
+        'phpdoc_types_order' => true,
         'phpdoc_var_annotation_correct_order' => true,
         'phpdoc_var_without_name' => true,
         'pow_to_exponentiation' => true,
@@ -179,7 +182,6 @@ return (new PhpCsFixer\Config())
         'regular_callable_call' => true,
         'return_assignment' => true,
         'return_type_declaration' => ['space_before' => 'none'],
-        'return_type_declaration' => true,
         'self_accessor' => true,
         'self_static_accessor' => true,
         'semicolon_after_instruction' => true,
@@ -188,23 +190,23 @@ return (new PhpCsFixer\Config())
         'simple_to_complex_string_variable' => true,
         'simplified_if_return' => true,
         'single_blank_line_at_eof' => true,
-        'single_blank_line_before_namespace' => true,
         'single_class_element_per_statement' => true,
         'single_line_after_imports' => true,
         'single_line_comment_spacing' => true,
         'single_line_comment_style' => ['comment_types' => ['hash']],
         'single_line_throw' => true,
         'single_quote' => true,
-        'single_space_after_construct' => true,
         'single_space_around_construct' => true,
         'single_trait_insert_per_statement' => true,
         'space_after_semicolon' => true,
+        'spaces_inside_parentheses' => true,
         'standardize_increment' => true,
         'standardize_not_equals' => true,
         'statement_indentation' => true,
         'static_lambda' => true,
         'strict_comparison' => true,
         'strict_param' => true,
+        'string_implicit_backslashes' => true,
         'string_length_to_empty' => true,
         'string_line_ending' => true,
         'switch_case_semicolon_to_colon' => true,
@@ -215,16 +217,32 @@ return (new PhpCsFixer\Config())
         'ternary_to_null_coalescing' => true,
         'trailing_comma_in_multiline' => ['after_heredoc' => true, 'elements' => ['arguments', 'arrays', 'match', 'parameters']],
         'trim_array_spaces' => true,
+        'type_declaration_spaces' => true,
         'types_spaces' => ['space' => 'single', 'space_multiple_catch' => 'single'],
         'unary_operator_spaces' => true,
         'use_arrow_functions' => true,
-        'visibility_required' => true,
         'void_return' => true,
         'whitespace_after_comma_in_array' => true,
         'yoda_style' => true,
     ])
+    ->setRuleCustomisationPolicy(new class() implements RuleCustomisationPolicyInterface {
+        public function getPolicyVersionForCache(): string
+        {
+            return (string) hash_file('xxh128', __FILE__);
+        }
+
+        public function getRuleCustomisers(): array
+        {
+            $outsideTests = static fn (SplFileInfo $file): bool => ! str_contains($file->getPathname(), '/tests/');
+
+            $outsideFixtures = static fn (SplFileInfo $file): bool => ! str_contains($file->getPathname(), '/tests/Fixtures/');
+
+            return [
+                'group_import' => $outsideFixtures,
+                'static_lambda' => $outsideTests,
+            ];
+        }
+    })
     ->setFinder(
-        PhpCsFixer\Finder::create()
-            ->exclude('vendor')
-            ->in([__DIR__ . '/src/']),
+        Finder::create()->in([__DIR__ . '/src', __DIR__ . '/tests']),
     );
