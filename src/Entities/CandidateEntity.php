@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace PsrDiscovery\Entities;
 
 use Closure;
+use Override;
 use Stringable;
+
 use TypeError;
 
 use function get_debug_type;
@@ -21,6 +23,7 @@ final class CandidateEntity implements Stringable
     ) {
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->package . '@' . $this->version;

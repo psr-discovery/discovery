@@ -6,12 +6,12 @@ namespace PsrDiscovery;
 
 use Composer\InstalledVersions as Composer;
 use Composer\Semver\VersionParser as Version;
+use Override;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\DiscoverContract;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Exceptions\SupportPackageNotFoundException;
 use PsrDiscovery\Implementations\Implementation;
-
 use Throwable;
 
 use function is_object;
@@ -93,6 +93,7 @@ final class Discover implements DiscoverContract
      */
     private static array $snapshots = [];
 
+    #[Override]
     public static function cache(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
@@ -116,6 +117,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_CACHE);
     }
 
+    #[Override]
     public static function caches(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
@@ -129,6 +131,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_CACHE);
     }
 
+    #[Override]
     public static function container(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr11\Containers';
@@ -152,6 +155,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_CONTAINER);
     }
 
+    #[Override]
     public static function containers(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr11\Containers';
@@ -165,6 +169,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_CONTAINER);
     }
 
+    #[Override]
     public static function eventDispatcher(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr14\EventDispatchers';
@@ -188,6 +193,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_EVENT_DISPATCHER);
     }
 
+    #[Override]
     public static function eventDispatchers(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr14\EventDispatchers';
@@ -201,6 +207,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_EVENT_DISPATCHER);
     }
 
+    #[Override]
     public static function httpClient(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr18\Clients';
@@ -224,6 +231,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_HTTP_CLIENT);
     }
 
+    #[Override]
     public static function httpClients(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr18\Clients';
@@ -237,6 +245,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_HTTP_CLIENT);
     }
 
+    #[Override]
     public static function httpRequestFactories(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\RequestFactories';
@@ -250,6 +259,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_HTTP_REQUEST_FACTORY);
     }
 
+    #[Override]
     public static function httpRequestFactory(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\RequestFactories';
@@ -273,6 +283,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_HTTP_REQUEST_FACTORY);
     }
 
+    #[Override]
     public static function httpResponseFactories(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\ResponseFactories';
@@ -286,6 +297,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_HTTP_RESPONSE_FACTORY);
     }
 
+    #[Override]
     public static function httpResponseFactory(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\ResponseFactories';
@@ -309,6 +321,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_HTTP_RESPONSE_FACTORY);
     }
 
+    #[Override]
     public static function httpStreamFactories(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\StreamFactories';
@@ -322,6 +335,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_HTTP_STREAM_FACTORY);
     }
 
+    #[Override]
     public static function httpStreamFactory(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\StreamFactories';
@@ -345,6 +359,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_HTTP_STREAM_FACTORY);
     }
 
+    #[Override]
     public static function httpUploadedFileFactories(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UploadedFileFactories';
@@ -358,6 +373,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_HTTP_UPLOADED_FILE_FACTORY);
     }
 
+    #[Override]
     public static function httpUploadedFileFactory(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UploadedFileFactories';
@@ -381,6 +397,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_HTTP_UPLOADED_FILE_FACTORY);
     }
 
+    #[Override]
     public static function httpUriFactories(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UriFactories';
@@ -394,6 +411,7 @@ final class Discover implements DiscoverContract
         return self::discoveries(self::PSR_HTTP_URI_FACTORY);
     }
 
+    #[Override]
     public static function httpUriFactory(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UriFactories';
@@ -417,6 +435,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_HTTP_URI_FACTORY);
     }
 
+    #[Override]
     public static function log(bool $singleton = false): ?object
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr3\Logs';
@@ -440,6 +459,7 @@ final class Discover implements DiscoverContract
         return self::discover(self::PSR_LOG);
     }
 
+    #[Override]
     public static function logs(): array
     {
         $implementationsPackage = '\PsrDiscovery\Implementations\Psr3\Logs';
