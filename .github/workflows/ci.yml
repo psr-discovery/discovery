@@ -96,6 +96,14 @@ jobs:
 
       - run: composer-normalize --dry-run
 
+  integration:
+    name: "Integration"
+    if: github.event_name == 'pull_request'
+    uses: psr-discovery/integration-tests/.github/workflows/integration.yml@main
+    with:
+      repository: ${{ github.event.pull_request.head.repo.full_name }}
+      ref: ${{ github.event.pull_request.head.sha }}
+
   required:
     name: "Required"
     if: always()
