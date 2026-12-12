@@ -35,6 +35,10 @@ namespace PsrDiscovery\Implementations\Psr17 {
     {
     }
 
+    final class ServerRequestFactories
+    {
+    }
+
     final class StreamFactories
     {
     }

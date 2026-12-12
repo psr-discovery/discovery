@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+-   `Discover::httpServerRequestFactory()` and `Discover::httpServerRequestFactories()` discover implementations of PSR-17's `ServerRequestFactoryInterface`. They need `psr-discovery/http-factory-implementations` 1.6 or later.
+
 ### Fixed
 
 -   `Discover` no longer throws `SupportPackageNotFoundException` for an installed support library when a prefixing tool such as Strauss or PHP-Scoper has renamed the `PsrDiscovery` namespace. It named the support libraries' classes in strings that those tools do not always rewrite, and now builds the names from its own namespace.

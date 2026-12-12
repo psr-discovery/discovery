@@ -8,7 +8,7 @@ use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr11\Containers;
 use PsrDiscovery\Implementations\Psr14\EventDispatchers;
-use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, StreamFactories, UploadedFileFactories, UriFactories};
+use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, ServerRequestFactories, StreamFactories, UploadedFileFactories, UriFactories};
 use PsrDiscovery\Implementations\Psr18\Clients;
 use PsrDiscovery\Implementations\Psr3\Logs;
 use PsrDiscovery\Implementations\Psr6\Caches;
@@ -38,6 +38,7 @@ dataset('plural methods', [
     'httpClients' => ['httpClients', Clients::class],
     'httpRequestFactories' => ['httpRequestFactories', RequestFactories::class],
     'httpResponseFactories' => ['httpResponseFactories', ResponseFactories::class],
+    'httpServerRequestFactories' => ['httpServerRequestFactories', ServerRequestFactories::class],
     'httpStreamFactories' => ['httpStreamFactories', StreamFactories::class],
     'httpUploadedFileFactories' => ['httpUploadedFileFactories', UploadedFileFactories::class],
     'httpUriFactories' => ['httpUriFactories', UriFactories::class],
@@ -51,6 +52,7 @@ dataset('singular methods', [
     'httpClient' => ['httpClient', Clients::class],
     'httpRequestFactory' => ['httpRequestFactory', RequestFactories::class],
     'httpResponseFactory' => ['httpResponseFactory', ResponseFactories::class],
+    'httpServerRequestFactory' => ['httpServerRequestFactory', ServerRequestFactories::class],
     'httpStreamFactory' => ['httpStreamFactory', StreamFactories::class],
     'httpUploadedFileFactory' => ['httpUploadedFileFactory', UploadedFileFactories::class],
     'httpUriFactory' => ['httpUriFactory', UriFactories::class],

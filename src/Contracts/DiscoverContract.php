@@ -117,6 +117,24 @@ interface DiscoverContract
     public static function httpResponseFactory(): ?object;
 
     /**
+     * Returns an array with all PSR-17 HTTP Server Request Factory implementations discovered. No implementations are instantiated by the discovery process.
+     *
+     * Compatible providers: https://packagist.org/providers/psr/http-factory-implementation
+     *
+     * @return CandidateEntity[] An array of CandidateEntity objects representing all implementations discovered.
+     */
+    public static function httpServerRequestFactories(): array;
+
+    /**
+     * Returns a PSR-17 HTTP Server Request factory, or null if one is not found.
+     *
+     * Compatible libraries: https://packagist.org/providers/psr/http-factory-implementation
+     *
+     * @return null|\Psr\Http\Message\ServerRequestFactoryInterface A PSR-17 HTTP Server Request factory, or null if one cannot be found.
+     */
+    public static function httpServerRequestFactory(): ?object;
+
+    /**
      * Returns an array with all PSR-17 HTTP Stream Factory implementations discovered. No implementations are instantiated by the discovery process.
      *
      * Compatible providers: https://packagist.org/providers/psr/http-factory-implementation

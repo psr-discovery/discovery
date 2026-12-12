@@ -80,6 +80,9 @@ $requestFactory = Discover::httpRequestFactory();
 // Returns a PSR-17 ResponseFactoryInterface instance
 $responseFactory = Discover::httpResponseFactory();
 
+// Returns a PSR-17 ServerRequestFactoryInterface instance
+$serverRequestFactory = Discover::httpServerRequestFactory();
+
 // Returns a PSR-17 StreamFactoryInterface instance
 $streamFactory = Discover::httpStreamFactory();
 
@@ -92,6 +95,8 @@ $uriFactory = Discover::httpUriFactory();
 // Returns a PSR-7 RequestInterface instance
 $request = $requestFactory->createRequest('GET', 'https://example.com');
 ```
+
+`Discover::httpServerRequestFactory()` requires `psr-discovery/discovery` 1.4 and `psr-discovery/http-factory-implementations` 1.6, or later.
 
 Please see the [psr-discovery/http-factory-implementations](https://github.com/psr-discovery/http-factory-implementations) repository for a list of the supported implementations. If a particular implementation is missing you'd like to see, please open a pull request adding support.
 

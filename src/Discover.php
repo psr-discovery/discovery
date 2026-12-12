@@ -51,6 +51,11 @@ final class Discover implements DiscoverContract
     /**
      * @var string
      */
+    private const PSR_HTTP_SERVER_REQUEST_FACTORY = '\Psr\Http\Message\ServerRequestFactoryInterface';
+
+    /**
+     * @var string
+     */
     private const PSR_HTTP_STREAM_FACTORY = '\Psr\Http\Message\StreamFactoryInterface';
 
     /**
@@ -319,6 +324,44 @@ final class Discover implements DiscoverContract
         }
 
         return self::discover(self::PSR_HTTP_RESPONSE_FACTORY);
+    }
+
+    #[Override]
+    public static function httpServerRequestFactories(): array
+    {
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ServerRequestFactories';
+
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
+            throw new SupportPackageNotFoundException('PSR-17 HTTP Server Request Factory', 'psr-discovery/http-factory-implementations');
+        }
+
+        self::$extendedCandidates[self::PSR_HTTP_SERVER_REQUEST_FACTORY] ??= $implementationsPackage::allCandidates();
+
+        return self::discoveries(self::PSR_HTTP_SERVER_REQUEST_FACTORY);
+    }
+
+    #[Override]
+    public static function httpServerRequestFactory(bool $singleton = false): ?object
+    {
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ServerRequestFactories';
+
+        if (! is_a($implementationsPackage, Implementation::class, true)) {
+            throw new SupportPackageNotFoundException('PSR-17 HTTP Server Request Factory', 'psr-discovery/http-factory-implementations');
+        }
+
+        $using = $implementationsPackage::using();
+
+        if (is_object($using)) {
+            return $using;
+        }
+
+        self::$candidates[self::PSR_HTTP_SERVER_REQUEST_FACTORY] ??= $implementationsPackage::candidates();
+
+        if ($singleton) {
+            return self::singleton(self::PSR_HTTP_SERVER_REQUEST_FACTORY);
+        }
+
+        return self::discover(self::PSR_HTTP_SERVER_REQUEST_FACTORY);
     }
 
     #[Override]

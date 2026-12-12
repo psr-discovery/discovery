@@ -45,6 +45,10 @@ namespace PsrDiscovery\Implementations\Psr17 {
     {
     }
 
+    final class ServerRequestFactories extends StubRegistry
+    {
+    }
+
     final class StreamFactories extends StubRegistry
     {
     }
