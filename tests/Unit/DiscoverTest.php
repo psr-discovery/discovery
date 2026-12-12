@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use PsrDiscovery\Collections\CandidatesCollection;
+use PsrDiscovery\Contracts\DiscoverContract;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr11\Containers;
@@ -199,3 +200,11 @@ it('leaves candidates that are not installed out of the list', function (string 
 it('lists nothing for a registry without candidates', function (string $method): void {
     expect(Discover::{$method}())->toBe([]);
 })->with('plural methods');
+
+it('finds its registries when a prefixing tool has renamed the namespace', function (): void {
+    $command = escapeshellarg(PHP_BINARY) . ' -d display_errors=0 ' . escapeshellarg(__DIR__ . '/../Fixtures/prefixed.php');
+    $thrown = json_decode((string) shell_exec($command), true);
+
+    expect(array_keys($thrown))->toBe(get_class_methods(DiscoverContract::class));
+    expect(array_unique(array_values($thrown)))->toBe([null]);
+});

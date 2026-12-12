@@ -96,7 +96,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function cache(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr6\Caches';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');
@@ -120,7 +120,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function caches(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr6\Caches';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr6\Caches';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');
@@ -134,7 +134,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function container(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr11\Containers';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr11\Containers';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-11 Container', 'psr-discovery/container-implementations');
@@ -158,7 +158,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function containers(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr11\Containers';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr11\Containers';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-11 Container', 'psr-discovery/container-implementations');
@@ -172,7 +172,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function eventDispatcher(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr14\EventDispatchers';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr14\EventDispatchers';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
@@ -196,7 +196,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function eventDispatchers(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr14\EventDispatchers';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr14\EventDispatchers';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
@@ -210,7 +210,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpClient(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr18\Clients';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr18\Clients';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
@@ -234,7 +234,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpClients(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr18\Clients';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr18\Clients';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
@@ -248,7 +248,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpRequestFactories(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\RequestFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\RequestFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
@@ -262,7 +262,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpRequestFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\RequestFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\RequestFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
@@ -286,7 +286,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpResponseFactories(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\ResponseFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ResponseFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
@@ -300,7 +300,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpResponseFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\ResponseFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ResponseFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
@@ -324,7 +324,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpStreamFactories(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\StreamFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\StreamFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
@@ -338,7 +338,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpStreamFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\StreamFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\StreamFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
@@ -362,7 +362,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpUploadedFileFactories(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UploadedFileFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UploadedFileFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
@@ -376,7 +376,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpUploadedFileFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UploadedFileFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UploadedFileFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
@@ -400,7 +400,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpUriFactories(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UriFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UriFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
@@ -414,7 +414,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function httpUriFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr17\UriFactories';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UriFactories';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
@@ -438,7 +438,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function log(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr3\Logs';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr3\Logs';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-3 Logger', 'psr-discovery/log-implementations');
@@ -462,7 +462,7 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function logs(): array
     {
-        $implementationsPackage = '\PsrDiscovery\Implementations\Psr3\Logs';
+        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr3\Logs';
 
         if (! is_a($implementationsPackage, Implementation::class, true)) {
             throw new SupportPackageNotFoundException('PSR-3 Logger', 'psr-discovery/log-implementations');
