@@ -19,6 +19,7 @@ This is largely intended for inclusion in libraries like SDKs that wish to suppo
 -   [Mocking Priority](#mocking-priority)
 -   [Preferring an Implementation](#preferring-an-implementation)
 -   [Using a Specific Implementation](#using-a-specific-implementation)
+-   [Prefixed Builds](#prefixed-builds)
 
 ## Requirements
 
@@ -194,6 +195,11 @@ if ($httpClient === null) {
 }
 ```
 
+Discovery asks Composer what is installed, through its runtime class `Composer\InstalledVersions`, and matches each implementation by package name and version number. Two things follow from that:
+
+-   An implementation installed as a branch such as `dev-main`, which is also what a path repository usually gives, has no version number to match and is not discovered. Give it one with an inline alias (`"dev-main as 1.8.0"`) where you require it, or with a branch alias in its own `composer.json`.
+-   Where `Composer\InstalledVersions` cannot be loaded, every discovery method returns `null` and every list is empty, without an error.
+
 ## Exceptions
 
 The library will expose a `PsrDiscovery\Exceptions\SupportPackageNotFoundException` when a discovery method is called, but the required support package is not installed.
@@ -267,6 +273,17 @@ RequestFactories::use(null);
 ```
 
 The discovery method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. This requires `psr-discovery/discovery` 1.3 or later and a support library release that has `using()`: `log-implementations` 1.2, `http-client-implementations` 1.6, or 1.3 of the other four.
+
+## Prefixed Builds
+
+Where several Composer autoloaders share one process, as with WordPress plugins that each bring a `vendor` directory, discovery answers from all of them: it can return an implementation that another plugin installed. Pass your own to `use()`, or ship your dependencies under a namespace of your own.
+
+In such a prefixed build, discovery finds its support libraries under the new namespace and returns the prefixed implementations, whatever else is loaded next to it. It is known to work with [Strauss](https://github.com/BrianHenryIE/strauss) 0.32 and [PHP-Scoper](https://github.com/humbug/php-scoper) 0.19:
+
+-   **Strauss:** use `psr-discovery/discovery` 1.4 or later, because with an older release Strauss 0.31 and later make every discovery method throw `SupportPackageNotFoundException`. Load `vendor-prefixed/autoload.php`. Strauss leaves the class names of two candidates unprefixed in the support libraries, `joomla/http` and `neos/http-factories`, so those two are not discovered. Pass an instance to `use()` for them.
+-   **PHP-Scoper:** run `composer dump-autoload` in the build directory and load `vendor/scoper-autoload.php`. With `vendor/autoload.php` every discovery method returns `null`.
+
+Neither tool runs in this library's test suite, so check what the discovery methods return in your own build. Do the same with any other tool, and fall back on `use()` where discovery does not survive it.
 
 ---
 
