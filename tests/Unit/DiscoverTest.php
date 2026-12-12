@@ -57,11 +57,13 @@ dataset('singular methods', [
     'log' => ['log', Logs::class],
 ]);
 
-it('lists the installed candidates of its registry', function (string $method, string $registry): void {
+it('lists the installed candidates of its registry in order, with those it only lists', function (string $method, string $registry): void {
     $candidate = installedCandidate(static fn (): object => new stdClass());
+    $listed = installedCandidate(static fn (): null => null, 'pestphp/pest');
     $registry::add($candidate);
+    $registry::addListed($listed);
 
-    expect(Discover::{$method}())->toBe([$candidate]);
+    expect(Discover::{$method}())->toBe([$candidate, $listed]);
 })->with('plural methods');
 
 it('does not remember a candidate whose builder failed', function (): void {
