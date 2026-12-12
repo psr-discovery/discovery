@@ -23,8 +23,8 @@ composer phpcs           # src and tests, dry run; composer phpcs:fix applies
 ```
 
 - Tests live under `tests/Unit/`, one file per class: `DiscoverTest.php`, `Collections/CandidatesCollectionTest.php`, `Entities/CandidateEntityTest.php`, `Implementations/ImplementationTest.php` and `Exceptions/SupportPackageNotFoundExceptionTest.php`.
-- The registries are not dev dependencies, so `tests/Fixtures/registries.php` declares a stub at each real class name (`PsrDiscovery\Implementations\Psr6\Caches` and so on), each extending `StubRegistry`. Test files require it by hand because those namespaces sit outside `PsrDiscovery\Tests\`. `LegacyRegistry` has the shape of a registry released before 1.3: it does not override `using()`.
-- Once the stubs are loaded, no test in that process can see a missing registry. The exception test therefore runs `tests/Fixtures/unsupported.php` in a separate PHP process and expects every `DiscoverContract` method to throw `SupportPackageNotFoundException`. `tests/Fixtures/foreign.php` runs the same script after declaring plain classes at the registry names, which must give the same result.
+- The registries are not dev dependencies, so `tests/Fixtures/registries.php` declares a stub at each real class name (`PsrDiscovery\Implementations\Psr6\Caches` and so on), each extending `StubRegistry`. Test files require it by hand because those namespaces sit outside `PsrDiscovery\Tests\`. `StubRegistry::addListed()` gives a stub a candidate that only `allCandidates()` returns, as the entries that need configuration are in a real registry. `LegacyRegistry` has the shape of a registry released before 1.3: it does not override `using()`.
+- Once the stubs are loaded, no test in that process can see a missing registry. The exception test therefore runs `tests/Fixtures/unsupported.php` in a separate PHP process and expects every `DiscoverContract` method to throw `SupportPackageNotFoundException`. `tests/Fixtures/foreign.php` runs the same script after declaring plain classes at the registry names, which must give the same result. `tests/Fixtures/prefixed.php`, also run in its own process, loads `src/` and the stubs under the namespace `Prefixed\PsrDiscovery`, rewriting only the `namespace` and `use` lines as a prefixing tool does, and no method may throw there.
 - Candidates in tests use `composer/semver`, which is always installed. `Discover` keeps static state, so `beforeEach` resets it by reflection.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
 - `mise.toml` pins PHP 8.2, the version CI lints and analyses on. Run `mise trust` once in this checkout.
@@ -41,7 +41,7 @@ composer phpcs           # src and tests, dry run; composer phpcs:fix applies
 - `x(bool $singleton = false): ?object` (`cache()`, `container()`, `eventDispatcher()`, `httpClient()`, `httpRequestFactory()`, `log()` and so on) returns a built instance or `null`.
 - `xs(): array` (`caches()`, `containers()` and so on) returns the `CandidateEntity` of every installed implementation without building any.
 
-Every method does the same three things: name its registry class as a string and throw `SupportPackageNotFoundException` unless a class of that name extends `Implementation` (`is_a($name, Implementation::class, true)`), so a foreign class at a registry's name counts as a missing support package; lazily store that registry's `candidates()` (singular methods) or `allCandidates()` (plural methods) in a static array keyed by the PSR interface name; hand off to the private `discover()`, `singleton()` or `discoveries()`. The singular methods first call the registry's `using()` and return that instance when there is one, which is how `Registry::use($instance)` overrides discovery.
+Every method does the same three things: build the name of its registry class from `__NAMESPACE__` and throw `SupportPackageNotFoundException` unless a class of that name extends `Implementation` (`is_a($name, Implementation::class, true)`), so a foreign class at a registry's name counts as a missing support package; lazily store that registry's `candidates()` (singular methods) or `allCandidates()` (plural methods) in a static array keyed by the PSR interface name; hand off to the private `discover()`, `singleton()` or `discoveries()`. The singular methods first call the registry's `using()` and return that instance when there is one, which is how `Registry::use($instance)` overrides discovery.
 
 `discover()` walks the collection in order and takes the first candidate for which `Composer\InstalledVersions::satisfies()` accepts the package name and version constraint. It never checks that the implementation class exists. Any `Throwable` (a package Composer has never heard of, a builder that fails) is swallowed and the loop moves on.
 
@@ -67,7 +67,7 @@ Supporting classes:
 
 ## Coupling with the registry repos
 
-Every package in the suite maps `PsrDiscovery\` to its own `src/`, and this class names the registries by string:
+Every package in the suite maps `PsrDiscovery\` to its own `src/`, and this class names the registries by string. The string is `'\\' . __NAMESPACE__ . '\Implementations\…'` and not a literal: Strauss (from 0.31) and other prefixing tools rename the namespace of this file without rewriting a class name inside a string, and a literal then makes every method throw `SupportPackageNotFoundException`.
 
 | `Discover` methods | Registry class | Repo |
 |---|---|---|
@@ -75,7 +75,7 @@ Every package in the suite maps `PsrDiscovery\` to its own `src/`, and this clas
 | `container()` / `containers()` | `...\Psr11\Containers` | `container-implementations` |
 | `eventDispatcher()` / `eventDispatchers()` | `...\Psr14\EventDispatchers` | `event-dispatcher-implementations` |
 | `httpClient()` / `httpClients()` | `...\Psr18\Clients` | `http-client-implementations` |
-| `http{Request,Response,Stream,UploadedFile,Uri}Factory()` / `...Factories()` | `...\Psr17\{Request,Response,Stream,UploadedFile,Uri}Factories` | `http-factory-implementations` |
+| `http{Request,Response,ServerRequest,Stream,UploadedFile,Uri}Factory()` / `...Factories()` | `...\Psr17\{Request,Response,ServerRequest,Stream,UploadedFile,Uri}Factories` | `http-factory-implementations` |
 | `log()` / `logs()` | `...\Psr3\Logs` | `log-implementations` |
 
 - `Implementation`, `ImplementationContract`, `CandidatesCollection` and `CandidateEntity` are extended or called by six released packages under a `^1` constraint. Changing a signature there is a breaking change for all of them.
