@@ -101,419 +101,133 @@ final class Discover implements DiscoverContract
     #[Override]
     public static function cache(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr6\Caches';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_CACHE] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_CACHE);
-        }
-
-        return self::discover(self::PSR_CACHE);
+        return self::implementation(self::PSR_CACHE, 'Psr6\Caches', 'PSR-6 Cache', 'psr-discovery/cache-implementations', $singleton);
     }
 
     #[Override]
     public static function caches(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr6\Caches';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-6 Cache', 'psr-discovery/cache-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_CACHE] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_CACHE);
+        return self::implementations(self::PSR_CACHE, 'Psr6\Caches', 'PSR-6 Cache', 'psr-discovery/cache-implementations');
     }
 
     #[Override]
     public static function container(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr11\Containers';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-11 Container', 'psr-discovery/container-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_CONTAINER] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_CONTAINER);
-        }
-
-        return self::discover(self::PSR_CONTAINER);
+        return self::implementation(self::PSR_CONTAINER, 'Psr11\Containers', 'PSR-11 Container', 'psr-discovery/container-implementations', $singleton);
     }
 
     #[Override]
     public static function containers(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr11\Containers';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-11 Container', 'psr-discovery/container-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_CONTAINER] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_CONTAINER);
+        return self::implementations(self::PSR_CONTAINER, 'Psr11\Containers', 'PSR-11 Container', 'psr-discovery/container-implementations');
     }
 
     #[Override]
     public static function eventDispatcher(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr14\EventDispatchers';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_EVENT_DISPATCHER] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_EVENT_DISPATCHER);
-        }
-
-        return self::discover(self::PSR_EVENT_DISPATCHER);
+        return self::implementation(self::PSR_EVENT_DISPATCHER, 'Psr14\EventDispatchers', 'PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations', $singleton);
     }
 
     #[Override]
     public static function eventDispatchers(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr14\EventDispatchers';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_EVENT_DISPATCHER] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_EVENT_DISPATCHER);
+        return self::implementations(self::PSR_EVENT_DISPATCHER, 'Psr14\EventDispatchers', 'PSR-14 Event Dispatcher', 'psr-discovery/event-dispatcher-implementations');
     }
 
     #[Override]
     public static function httpClient(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr18\Clients';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_HTTP_CLIENT] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_HTTP_CLIENT);
-        }
-
-        return self::discover(self::PSR_HTTP_CLIENT);
+        return self::implementation(self::PSR_HTTP_CLIENT, 'Psr18\Clients', 'PSR-18 HTTP Client', 'psr-discovery/http-client-implementations', $singleton);
     }
 
     #[Override]
     public static function httpClients(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr18\Clients';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_HTTP_CLIENT] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_HTTP_CLIENT);
+        return self::implementations(self::PSR_HTTP_CLIENT, 'Psr18\Clients', 'PSR-18 HTTP Client', 'psr-discovery/http-client-implementations');
     }
 
     #[Override]
     public static function httpRequestFactories(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\RequestFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_HTTP_REQUEST_FACTORY] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_HTTP_REQUEST_FACTORY);
+        return self::implementations(self::PSR_HTTP_REQUEST_FACTORY, 'Psr17\RequestFactories', 'PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
     }
 
     #[Override]
     public static function httpRequestFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\RequestFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_HTTP_REQUEST_FACTORY] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_HTTP_REQUEST_FACTORY);
-        }
-
-        return self::discover(self::PSR_HTTP_REQUEST_FACTORY);
+        return self::implementation(self::PSR_HTTP_REQUEST_FACTORY, 'Psr17\RequestFactories', 'PSR-17 HTTP Request Factory', 'psr-discovery/http-factory-implementations', $singleton);
     }
 
     #[Override]
     public static function httpResponseFactories(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ResponseFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_HTTP_RESPONSE_FACTORY] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_HTTP_RESPONSE_FACTORY);
+        return self::implementations(self::PSR_HTTP_RESPONSE_FACTORY, 'Psr17\ResponseFactories', 'PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
     }
 
     #[Override]
     public static function httpResponseFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ResponseFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_HTTP_RESPONSE_FACTORY] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_HTTP_RESPONSE_FACTORY);
-        }
-
-        return self::discover(self::PSR_HTTP_RESPONSE_FACTORY);
+        return self::implementation(self::PSR_HTTP_RESPONSE_FACTORY, 'Psr17\ResponseFactories', 'PSR-17 HTTP Response Factory', 'psr-discovery/http-factory-implementations', $singleton);
     }
 
     #[Override]
     public static function httpServerRequestFactories(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ServerRequestFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Server Request Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_HTTP_SERVER_REQUEST_FACTORY] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_HTTP_SERVER_REQUEST_FACTORY);
+        return self::implementations(self::PSR_HTTP_SERVER_REQUEST_FACTORY, 'Psr17\ServerRequestFactories', 'PSR-17 HTTP Server Request Factory', 'psr-discovery/http-factory-implementations');
     }
 
     #[Override]
     public static function httpServerRequestFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\ServerRequestFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Server Request Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_HTTP_SERVER_REQUEST_FACTORY] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_HTTP_SERVER_REQUEST_FACTORY);
-        }
-
-        return self::discover(self::PSR_HTTP_SERVER_REQUEST_FACTORY);
+        return self::implementation(self::PSR_HTTP_SERVER_REQUEST_FACTORY, 'Psr17\ServerRequestFactories', 'PSR-17 HTTP Server Request Factory', 'psr-discovery/http-factory-implementations', $singleton);
     }
 
     #[Override]
     public static function httpStreamFactories(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\StreamFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_HTTP_STREAM_FACTORY] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_HTTP_STREAM_FACTORY);
+        return self::implementations(self::PSR_HTTP_STREAM_FACTORY, 'Psr17\StreamFactories', 'PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
     }
 
     #[Override]
     public static function httpStreamFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\StreamFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_HTTP_STREAM_FACTORY] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_HTTP_STREAM_FACTORY);
-        }
-
-        return self::discover(self::PSR_HTTP_STREAM_FACTORY);
+        return self::implementation(self::PSR_HTTP_STREAM_FACTORY, 'Psr17\StreamFactories', 'PSR-17 HTTP Stream Factory', 'psr-discovery/http-factory-implementations', $singleton);
     }
 
     #[Override]
     public static function httpUploadedFileFactories(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UploadedFileFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_HTTP_UPLOADED_FILE_FACTORY] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_HTTP_UPLOADED_FILE_FACTORY);
+        return self::implementations(self::PSR_HTTP_UPLOADED_FILE_FACTORY, 'Psr17\UploadedFileFactories', 'PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
     }
 
     #[Override]
     public static function httpUploadedFileFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UploadedFileFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_HTTP_UPLOADED_FILE_FACTORY] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_HTTP_UPLOADED_FILE_FACTORY);
-        }
-
-        return self::discover(self::PSR_HTTP_UPLOADED_FILE_FACTORY);
+        return self::implementation(self::PSR_HTTP_UPLOADED_FILE_FACTORY, 'Psr17\UploadedFileFactories', 'PSR-17 HTTP UploadedFile Factory', 'psr-discovery/http-factory-implementations', $singleton);
     }
 
     #[Override]
     public static function httpUriFactories(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UriFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_HTTP_URI_FACTORY] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_HTTP_URI_FACTORY);
+        return self::implementations(self::PSR_HTTP_URI_FACTORY, 'Psr17\UriFactories', 'PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
     }
 
     #[Override]
     public static function httpUriFactory(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr17\UriFactories';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_HTTP_URI_FACTORY] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_HTTP_URI_FACTORY);
-        }
-
-        return self::discover(self::PSR_HTTP_URI_FACTORY);
+        return self::implementation(self::PSR_HTTP_URI_FACTORY, 'Psr17\UriFactories', 'PSR-17 HTTP Uri Factory', 'psr-discovery/http-factory-implementations', $singleton);
     }
 
     #[Override]
     public static function log(bool $singleton = false): ?object
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr3\Logs';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-3 Logger', 'psr-discovery/log-implementations');
-        }
-
-        $using = $implementationsPackage::using();
-
-        if (is_object($using)) {
-            return $using;
-        }
-
-        self::$candidates[self::PSR_LOG] ??= $implementationsPackage::candidates();
-
-        if ($singleton) {
-            return self::singleton(self::PSR_LOG);
-        }
-
-        return self::discover(self::PSR_LOG);
+        return self::implementation(self::PSR_LOG, 'Psr3\Logs', 'PSR-3 Logger', 'psr-discovery/log-implementations', $singleton);
     }
 
     #[Override]
     public static function logs(): array
     {
-        $implementationsPackage = '\\' . __NAMESPACE__ . '\Implementations\Psr3\Logs';
-
-        if (! is_a($implementationsPackage, Implementation::class, true)) {
-            throw new SupportPackageNotFoundException('PSR-3 Logger', 'psr-discovery/log-implementations');
-        }
-
-        self::$extendedCandidates[self::PSR_LOG] ??= $implementationsPackage::allCandidates();
-
-        return self::discoveries(self::PSR_LOG);
+        return self::implementations(self::PSR_LOG, 'Psr3\Logs', 'PSR-3 Logger', 'psr-discovery/log-implementations');
     }
 
     /**
@@ -588,6 +302,45 @@ final class Discover implements DiscoverContract
 
         self::$snapshots[$interface] = $candidates;
         unset(self::$discovered[$interface], self::$singletons[$interface]);
+    }
+
+    private static function implementation(string $interface, string $registry, string $psr, string $package, bool $singleton): ?object
+    {
+        $class = '\\' . __NAMESPACE__ . '\Implementations\\' . $registry;
+
+        if (! is_a($class, Implementation::class, true)) {
+            throw new SupportPackageNotFoundException($psr, $package);
+        }
+
+        $using = $class::using();
+
+        if (is_object($using)) {
+            return $using;
+        }
+
+        self::$candidates[$interface] ??= $class::candidates();
+
+        if ($singleton) {
+            return self::singleton($interface);
+        }
+
+        return self::discover($interface);
+    }
+
+    /**
+     * @return CandidateEntity[]
+     */
+    private static function implementations(string $interface, string $registry, string $psr, string $package): array
+    {
+        $class = '\\' . __NAMESPACE__ . '\Implementations\\' . $registry;
+
+        if (! is_a($class, Implementation::class, true)) {
+            throw new SupportPackageNotFoundException($psr, $package);
+        }
+
+        self::$extendedCandidates[$interface] ??= $class::allCandidates();
+
+        return self::discoveries($interface);
     }
 
     /**

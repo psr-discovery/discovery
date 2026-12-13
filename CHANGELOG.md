@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 -   Removed three checks that could not fail from `Discover` and `CandidatesCollection::set()`: a support library always supplies its candidates before `Discover` reads them, and a collection only holds valid candidates. Nothing behaves differently.
+-   Each `Discover` method now calls one of two shared private methods instead of repeating the same steps. Nothing behaves differently.
 
 ## [1.4.0] - 2026-12-12
 
