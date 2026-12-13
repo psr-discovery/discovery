@@ -155,10 +155,19 @@ jobs:
       repository: ${{ github.event.pull_request.head.repo.full_name }}
       ref: ${{ github.event.pull_request.head.sha }}
 
+  tempest:
+    name: "Tempest"
+    uses: psr-discovery/integration-tests/.github/workflows/integration.yml@main
+    with:
+      repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      scenarios: "tempest*"
+      php: '["8.4", "8.5", "8.6"]'
+
   required:
     name: "Required"
     if: always()
-    needs: [tests, coverage, quality, composer]
+    needs: [tests, coverage, quality, composer, tempest]
     runs-on: ubuntu-latest
 
     steps:
