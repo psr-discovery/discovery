@@ -42,6 +42,9 @@ jobs:
     name: "Coverage"
     runs-on: ubuntu-latest
 
+    outputs:
+      badge: ${{ steps.coverlint.outputs.badge-svg }}
+
     steps:
       - uses: actions/checkout@v7
 
@@ -55,6 +58,54 @@ jobs:
           dependency-versions: highest
 
       - run: composer pest:coverage
+
+      - uses: evansims/coverlint@97549b41644cfaa1be4096c4ed90f9c84a682a3a # v1.4.0
+        id: coverlint
+        if: ${{ !cancelled() && hashFiles('coverage/clover.xml') != '' }}
+        with:
+          format: clover
+          path: coverage/clover.xml
+          min-coverage: 89
+          weight-line: 100
+          weight-branch: 0
+          weight-function: 0
+
+  badge:
+    name: "Coverage badge"
+    if: github.event_name == 'push'
+    needs: coverage
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: "Commit the badge to the coverlint branch"
+        env:
+          BADGE: ${{ needs.coverage.outputs.badge }}
+        run: |
+          printf '%s' "$BADGE" > "$RUNNER_TEMP/coverage.svg"
+          test -s "$RUNNER_TEMP/coverage.svg"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git fetch origin refs/heads/coverlint:refs/remotes/origin/coverlint; then
+            git checkout -B coverlint origin/coverlint
+          else
+            git checkout --orphan coverlint
+            git rm -rf --quiet .
+          fi
+
+          cp "$RUNNER_TEMP/coverage.svg" coverage.svg
+          git add coverage.svg
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update the coverage badge"
+            git push origin coverlint
+          fi
 
   quality:
     name: "Quality (${{ matrix.check }})"
