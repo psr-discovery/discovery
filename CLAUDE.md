@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`psr-discovery/discovery` is the core of the [PSR Discovery](https://github.com/psr-discovery) suite: the `Discover` facade, the candidate model, and the abstract base class that registries extend. It knows how to discover. The lists of what can be discovered live in seven separate `psr-discovery/*-implementations` repos, which require this package (`^1.3` or a later release). This package requires none of them and no `psr/*` package, only `composer/semver`.
+`psr-discovery/discovery` is the core of the [PSR Discovery](https://github.com/psr-discovery) suite: the `Discover` facade, the candidate model, and the abstract base class that registries extend. It knows how to discover. The lists of what can be discovered live in eight separate `psr-discovery/*-implementations` repos, which require this package (`^1.3` or a later release). This package requires none of them and no `psr/*` package, only `composer/semver`.
 
 ## Commands
 
@@ -73,6 +73,7 @@ Every package in the suite maps `PsrDiscovery\` to its own `src/`, and this clas
 | `Discover` methods | Registry class | Repo |
 |---|---|---|
 | `cache()` / `caches()` | `PsrDiscovery\Implementations\Psr6\Caches` | `cache-implementations` |
+| `clock()` / `clocks()` | `...\Psr20\Clocks` | `clock-implementations` |
 | `container()` / `containers()` | `...\Psr11\Containers` | `container-implementations` |
 | `eventDispatcher()` / `eventDispatchers()` | `...\Psr14\EventDispatchers` | `event-dispatcher-implementations` |
 | `httpClient()` / `httpClients()` | `...\Psr18\Clients` | `http-client-implementations` |
@@ -80,8 +81,8 @@ Every package in the suite maps `PsrDiscovery\` to its own `src/`, and this clas
 | `log()` / `logs()` | `...\Psr3\Logs` | `log-implementations` |
 | `simpleCache()` / `simpleCaches()` | `...\Psr16\SimpleCaches` | `simple-cache-implementations` |
 
-- `Implementation`, `ImplementationContract`, `CandidatesCollection` and `CandidateEntity` are extended or called by seven released packages under a `^1` constraint. Changing a signature there is a breaking change for all of them.
-- Adding a discovery method or a new PSR starts here: add the interface constant and the method pair to `Discover`, declare them in `DiscoverContract`, document them in `README.md`, and release. Only then can the registry repo ship the class and raise its `psr-discovery/discovery` constraint to that release (six did this with `^1.3`, for `using()`, and `simple-cache-implementations` requires `^1.5`, the release that added its methods). A brand-new package also has to be added to `psr-discovery/all`.
+- `Implementation`, `ImplementationContract`, `CandidatesCollection` and `CandidateEntity` are extended or called by eight released packages under a `^1` constraint. Changing a signature there is a breaking change for all of them.
+- Adding a discovery method or a new PSR starts here: add the interface constant and the method pair to `Discover`, declare them in `DiscoverContract`, document them in `README.md`, and release. Only then can the registry repo ship the class and raise its `psr-discovery/discovery` constraint to that release (six did this with `^1.3`, for `using()`, `simple-cache-implementations` requires `^1.5` and `clock-implementations` requires `^1.6`, the releases that added their methods). A brand-new package also has to be added to `psr-discovery/all`.
 - To try a change against a registry, add a gitignored `composer.local.json` in the registry repo with `{"repositories": [{"type": "path", "url": "../discovery"}]}` and run `composer update psr-discovery/discovery` there. The merge plugin picks the file up and symlinks this checkout in as `1.x-dev`.
 
 ## Conventions
