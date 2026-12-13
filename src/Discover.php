@@ -534,11 +534,6 @@ final class Discover implements DiscoverContract
             return self::$discovered[$interface]->build();
         }
 
-        // If we don't have any candidates, return null.
-        if (! isset(self::$candidates[$interface])) {
-            return null;
-        }
-
         // Try to find a candidate that satisfies the version constraints.
         foreach (self::$candidates[$interface]->all() as $candidateEntity) {
             /** @var CandidateEntity $candidateEntity */
@@ -567,10 +562,6 @@ final class Discover implements DiscoverContract
      */
     private static function discoveries(string $interface): array
     {
-        if (! isset(self::$extendedCandidates[$interface])) {
-            return [];
-        }
-
         $discovered = [];
 
         // Try to find a candidate that satisfies the version constraints.
