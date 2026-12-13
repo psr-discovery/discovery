@@ -27,6 +27,24 @@ interface DiscoverContract
     public static function caches(): array;
 
     /**
+     * Returns a PSR-20 Clock, or null if one is not found.
+     *
+     * Compatible libraries: https://packagist.org/providers/psr/clock-implementation
+     *
+     * @return null|\Psr\Clock\ClockInterface A PSR-20 Clock, or null if one cannot be found.
+     */
+    public static function clock(): ?object;
+
+    /**
+     * Returns an array with all PSR-20 Clock implementations discovered. No implementations are instantiated by the discovery process.
+     *
+     * Compatible providers: https://packagist.org/providers/psr/clock-implementation
+     *
+     * @return CandidateEntity[] An array of CandidateEntity objects representing all implementations discovered.
+     */
+    public static function clocks(): array;
+
+    /**
      * Returns a PSR-11 Container, or null if one cannot is not found.
      *
      * Compatible libraries: https://packagist.org/providers/psr/container-implementation

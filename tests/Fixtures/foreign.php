@@ -64,6 +64,12 @@ namespace PsrDiscovery\Implementations\Psr18 {
     }
 }
 
+namespace PsrDiscovery\Implementations\Psr20 {
+    final class Clocks
+    {
+    }
+}
+
 namespace {
     require __DIR__ . '/unsupported.php';
 }

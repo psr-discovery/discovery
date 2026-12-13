@@ -11,6 +11,7 @@ use PsrDiscovery\Implementations\Psr14\EventDispatchers;
 use PsrDiscovery\Implementations\Psr16\SimpleCaches;
 use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, ServerRequestFactories, StreamFactories, UploadedFileFactories, UriFactories};
 use PsrDiscovery\Implementations\Psr18\Clients;
+use PsrDiscovery\Implementations\Psr20\Clocks;
 use PsrDiscovery\Implementations\Psr3\Logs;
 use PsrDiscovery\Implementations\Psr6\Caches;
 use PsrDiscovery\Tests\Fixtures\{LegacyRegistry, StubRegistry};
@@ -34,6 +35,7 @@ beforeEach(function (): void {
 
 dataset('plural methods', [
     'caches' => ['caches', Caches::class],
+    'clocks' => ['clocks', Clocks::class],
     'containers' => ['containers', Containers::class],
     'eventDispatchers' => ['eventDispatchers', EventDispatchers::class],
     'httpClients' => ['httpClients', Clients::class],
@@ -49,6 +51,7 @@ dataset('plural methods', [
 
 dataset('singular methods', [
     'cache' => ['cache', Caches::class],
+    'clock' => ['clock', Clocks::class],
     'container' => ['container', Containers::class],
     'eventDispatcher' => ['eventDispatcher', EventDispatchers::class],
     'httpClient' => ['httpClient', Clients::class],

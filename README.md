@@ -2,13 +2,14 @@
 
 ![coverage](https://raw.githubusercontent.com/psr-discovery/discovery/coverlint/coverage.svg)
 
-The library currently supports [PSR-18 HTTP Clients](https://github.com/psr-discovery/http-client-implementations), [PSR-17 HTTP Factories](https://github.com/psr-discovery/http-factory-implementations), [PSR-16 Simple Caches](https://github.com/psr-discovery/simple-cache-implementations), [PSR-14 Event Dispatchers](https://github.com/psr-discovery/event-dispatcher-implementations), [PSR-11 Containers](https://github.com/psr-discovery/container-implementations), [PSR-6 Caches](https://github.com/psr-discovery/cache-implementations) and [PSR-3 Logs](https://github.com/psr-discovery/log-implementations).
+The library currently supports [PSR-20 Clocks](https://github.com/psr-discovery/clock-implementations), [PSR-18 HTTP Clients](https://github.com/psr-discovery/http-client-implementations), [PSR-17 HTTP Factories](https://github.com/psr-discovery/http-factory-implementations), [PSR-16 Simple Caches](https://github.com/psr-discovery/simple-cache-implementations), [PSR-14 Event Dispatchers](https://github.com/psr-discovery/event-dispatcher-implementations), [PSR-11 Containers](https://github.com/psr-discovery/container-implementations), [PSR-6 Caches](https://github.com/psr-discovery/cache-implementations) and [PSR-3 Logs](https://github.com/psr-discovery/log-implementations).
 
 This is largely intended for inclusion in libraries like SDKs that wish to support PSR interfaces without requiring hard dependencies on specific implementations or demanding extra configuration by users.
 
 -   [Requirements](#requirements)
 -   [Installation](#installation)
     -   [Meta-Packages](#meta-packages)
+    -   [PSR-20 Clocks](#psr-20-clocks)
     -   [PSR-18 HTTP Clients](#psr-18-http-clients)
     -   [PSR-17 HTTP Factories](#psr-17-http-factories)
     -   [PSR-16 Simple Caches](#psr-16-simple-caches)
@@ -46,6 +47,28 @@ composer require psr-discovery/all
 ```
 
 See the following sections for more information on the individual usage of each package.
+
+### PSR-20 Clocks
+
+Installation:
+
+```bash
+composer require psr-discovery/clock-implementations
+```
+
+Usage:
+
+```php
+use PsrDiscovery\Discover;
+
+$clock = Discover::clock();
+```
+
+`Discover::clock()` requires `psr-discovery/discovery` 1.6 or later.
+
+PSR-20 does not say which timezone `now()` returns. Most of the supported clocks return PHP's default timezone and some always return UTC, so set the timezone yourself where it matters.
+
+Please see the [psr-discovery/clock-implementations](https://github.com/psr-discovery/clock-implementations) repository for a list of the supported implementations. If a particular implementation is missing you'd like to see, please open a pull request adding support.
 
 ### PSR-18 HTTP Clients
 

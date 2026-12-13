@@ -77,3 +77,11 @@ namespace PsrDiscovery\Implementations\Psr18 {
     {
     }
 }
+
+namespace PsrDiscovery\Implementations\Psr20 {
+    use PsrDiscovery\Tests\Fixtures\StubRegistry;
+
+    final class Clocks extends StubRegistry
+    {
+    }
+}

@@ -26,6 +26,11 @@ final class Discover implements DiscoverContract
     /**
      * @var string
      */
+    private const PSR_CLOCK = '\Psr\Clock\ClockInterface';
+
+    /**
+     * @var string
+     */
     private const PSR_CONTAINER = '\Psr\Container\ContainerInterface';
 
     /**
@@ -113,6 +118,18 @@ final class Discover implements DiscoverContract
     public static function caches(): array
     {
         return self::implementations(self::PSR_CACHE, 'Psr6\Caches', 'PSR-6 Cache', 'psr-discovery/cache-implementations');
+    }
+
+    #[Override]
+    public static function clock(bool $singleton = false): ?object
+    {
+        return self::implementation(self::PSR_CLOCK, 'Psr20\Clocks', 'PSR-20 Clock', 'psr-discovery/clock-implementations', $singleton);
+    }
+
+    #[Override]
+    public static function clocks(): array
+    {
+        return self::implementations(self::PSR_CLOCK, 'Psr20\Clocks', 'PSR-20 Clock', 'psr-discovery/clock-implementations');
     }
 
     #[Override]
