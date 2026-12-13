@@ -73,7 +73,7 @@
     },
     "scripts": {
         "pest": "@php vendor/bin/pest --compact",
-        "pest:coverage": "@php vendor/bin/pest --compact --coverage --coverage-clover=coverage/clover.xml --min=89",
+        "pest:coverage": "@php vendor/bin/pest --compact --coverage --coverage-clover=coverage/clover.xml --min=90",
         "pest:mutate": "@php vendor/bin/pest --mutate --everything --covered-only --parallel",
         "phpcs": "@php vendor/bin/php-cs-fixer fix --dry-run --diff",
         "phpcs:fix": "@php vendor/bin/php-cs-fixer fix",

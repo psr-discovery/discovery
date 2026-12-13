@@ -65,7 +65,7 @@ jobs:
         with:
           format: clover
           path: coverage/clover.xml
-          min-coverage: 89
+          min-coverage: 90
           weight-line: 100
           weight-branch: 0
           weight-function: 0
