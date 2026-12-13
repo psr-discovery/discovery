@@ -8,6 +8,7 @@ use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr11\Containers;
 use PsrDiscovery\Implementations\Psr14\EventDispatchers;
+use PsrDiscovery\Implementations\Psr16\SimpleCaches;
 use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, ServerRequestFactories, StreamFactories, UploadedFileFactories, UriFactories};
 use PsrDiscovery\Implementations\Psr18\Clients;
 use PsrDiscovery\Implementations\Psr3\Logs;
@@ -43,6 +44,7 @@ dataset('plural methods', [
     'httpUploadedFileFactories' => ['httpUploadedFileFactories', UploadedFileFactories::class],
     'httpUriFactories' => ['httpUriFactories', UriFactories::class],
     'logs' => ['logs', Logs::class],
+    'simpleCaches' => ['simpleCaches', SimpleCaches::class],
 ]);
 
 dataset('singular methods', [
@@ -57,6 +59,7 @@ dataset('singular methods', [
     'httpUploadedFileFactory' => ['httpUploadedFileFactory', UploadedFileFactories::class],
     'httpUriFactory' => ['httpUriFactory', UriFactories::class],
     'log' => ['log', Logs::class],
+    'simpleCache' => ['simpleCache', SimpleCaches::class],
 ]);
 
 it('lists the installed candidates of its registry in order, with those it only lists', function (string $method, string $registry): void {

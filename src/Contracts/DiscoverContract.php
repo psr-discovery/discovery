@@ -205,4 +205,22 @@ interface DiscoverContract
      * @return CandidateEntity[] An array of CandidateEntity objects representing all implementations discovered.
      */
     public static function logs(): array;
+
+    /**
+     * Returns a PSR-16 Simple Cache, or null if one is not found.
+     *
+     * Compatible libraries: https://packagist.org/providers/psr/simple-cache-implementation
+     *
+     * @return null|\Psr\SimpleCache\CacheInterface A PSR-16 Simple Cache, or null if one cannot be found.
+     */
+    public static function simpleCache(): ?object;
+
+    /**
+     * Returns an array with all PSR-16 Simple Cache implementations discovered. No implementations are instantiated by the discovery process.
+     *
+     * Compatible providers: https://packagist.org/providers/psr/simple-cache-implementation
+     *
+     * @return CandidateEntity[] An array of CandidateEntity objects representing all implementations discovered.
+     */
+    public static function simpleCaches(): array;
 }

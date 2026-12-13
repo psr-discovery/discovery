@@ -26,6 +26,12 @@ namespace PsrDiscovery\Implementations\Psr14 {
     }
 }
 
+namespace PsrDiscovery\Implementations\Psr16 {
+    final class SimpleCaches
+    {
+    }
+}
+
 namespace PsrDiscovery\Implementations\Psr17 {
     final class RequestFactories
     {

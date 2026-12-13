@@ -74,6 +74,11 @@ final class Discover implements DiscoverContract
     private const PSR_LOG = '\Psr\Log\LoggerInterface';
 
     /**
+     * @var string
+     */
+    private const PSR_SIMPLE_CACHE = '\Psr\SimpleCache\CacheInterface';
+
+    /**
      * @var CandidatesCollection[]
      */
     private static array $candidates = [];
@@ -228,6 +233,18 @@ final class Discover implements DiscoverContract
     public static function logs(): array
     {
         return self::implementations(self::PSR_LOG, 'Psr3\Logs', 'PSR-3 Logger', 'psr-discovery/log-implementations');
+    }
+
+    #[Override]
+    public static function simpleCache(bool $singleton = false): ?object
+    {
+        return self::implementation(self::PSR_SIMPLE_CACHE, 'Psr16\SimpleCaches', 'PSR-16 Simple Cache', 'psr-discovery/simple-cache-implementations', $singleton);
+    }
+
+    #[Override]
+    public static function simpleCaches(): array
+    {
+        return self::implementations(self::PSR_SIMPLE_CACHE, 'Psr16\SimpleCaches', 'PSR-16 Simple Cache', 'psr-discovery/simple-cache-implementations');
     }
 
     /**

@@ -34,6 +34,14 @@ namespace PsrDiscovery\Implementations\Psr14 {
     }
 }
 
+namespace PsrDiscovery\Implementations\Psr16 {
+    use PsrDiscovery\Tests\Fixtures\StubRegistry;
+
+    final class SimpleCaches extends StubRegistry
+    {
+    }
+}
+
 namespace PsrDiscovery\Implementations\Psr17 {
     use PsrDiscovery\Tests\Fixtures\StubRegistry;
 

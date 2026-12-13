@@ -2,7 +2,7 @@
 
 ![coverage](https://raw.githubusercontent.com/psr-discovery/discovery/coverlint/coverage.svg)
 
-The library currently supports [PSR-18 HTTP Clients](https://github.com/psr-discovery/http-client-implementations), [PSR-17 HTTP Factories](https://github.com/psr-discovery/http-factory-implementations), [PSR-14 Event Dispatchers](https://github.com/psr-discovery/event-dispatcher-implementations), [PSR-11 Containers](https://github.com/psr-discovery/container-implementations), [PSR-6 Caches](https://github.com/psr-discovery/cache-implementations) and [PSR-3 Logs](https://github.com/psr-discovery/log-implementations).
+The library currently supports [PSR-18 HTTP Clients](https://github.com/psr-discovery/http-client-implementations), [PSR-17 HTTP Factories](https://github.com/psr-discovery/http-factory-implementations), [PSR-16 Simple Caches](https://github.com/psr-discovery/simple-cache-implementations), [PSR-14 Event Dispatchers](https://github.com/psr-discovery/event-dispatcher-implementations), [PSR-11 Containers](https://github.com/psr-discovery/container-implementations), [PSR-6 Caches](https://github.com/psr-discovery/cache-implementations) and [PSR-3 Logs](https://github.com/psr-discovery/log-implementations).
 
 This is largely intended for inclusion in libraries like SDKs that wish to support PSR interfaces without requiring hard dependencies on specific implementations or demanding extra configuration by users.
 
@@ -11,6 +11,7 @@ This is largely intended for inclusion in libraries like SDKs that wish to suppo
     -   [Meta-Packages](#meta-packages)
     -   [PSR-18 HTTP Clients](#psr-18-http-clients)
     -   [PSR-17 HTTP Factories](#psr-17-http-factories)
+    -   [PSR-16 Simple Caches](#psr-16-simple-caches)
     -   [PSR-14 Event Dispatchers](#psr-14-event-dispatchers)
     -   [PSR-11 Containers](#psr-11-containers)
     -   [PSR-6 Caches](#psr-6-caches)
@@ -102,6 +103,30 @@ $request = $requestFactory->createRequest('GET', 'https://example.com');
 `Discover::httpServerRequestFactory()` requires `psr-discovery/discovery` 1.4 and `psr-discovery/http-factory-implementations` 1.6, or later.
 
 Please see the [psr-discovery/http-factory-implementations](https://github.com/psr-discovery/http-factory-implementations) repository for a list of the supported implementations. If a particular implementation is missing you'd like to see, please open a pull request adding support.
+
+### PSR-16 Simple Caches
+
+Installation:
+
+```bash
+composer require psr-discovery/simple-cache-implementations
+```
+
+Usage:
+
+```php
+use PsrDiscovery\Discover;
+
+$simpleCache = Discover::simpleCache();
+```
+
+`Discover::simpleCache()` requires `psr-discovery/discovery` 1.5 or later.
+
+Most cache libraries cannot be built without configuration. When only such libraries are installed, as in a Laravel or Symfony application, `Discover::simpleCache()` returns `null` and `Discover::simpleCaches()` lists what is installed.
+
+`Discover::simpleCache()` never wraps a PSR-6 cache to stand in for a PSR-16 one. An application that wants that wraps the cache from `Discover::cache()` itself and passes the result to `SimpleCaches::use()`.
+
+Please see the [psr-discovery/simple-cache-implementations](https://github.com/psr-discovery/simple-cache-implementations) repository for a list of the supported implementations. If a particular implementation is missing you'd like to see, please open a pull request adding support.
 
 ### PSR-14 Event Dispatchers
 

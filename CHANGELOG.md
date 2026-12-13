@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+-   `Discover::simpleCache()` and `Discover::simpleCaches()` discover implementations of PSR-16's `CacheInterface`. They need the new `psr-discovery/simple-cache-implementations` package.
+
 ### Changed
 
 -   Removed one more check that could not fail from `Discover`: the candidates of an interface are always stored before `Discover` compares them with the last discovery. Nothing behaves differently.
