@@ -294,7 +294,7 @@ final class Discover implements DiscoverContract
 
     private static function forgetStale(string $interface): void
     {
-        $candidates = isset(self::$candidates[$interface]) ? self::$candidates[$interface]->all() : [];
+        $candidates = self::$candidates[$interface]->all();
 
         if (isset(self::$snapshots[$interface]) && $candidates === self::$snapshots[$interface]) {
             return;
