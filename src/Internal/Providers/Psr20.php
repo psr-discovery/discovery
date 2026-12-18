@@ -29,7 +29,7 @@ final class Psr20
         return new \Symfony\Component\Clock\Clock();
     }
 
-    #[Builds(ClockInterface::class, package: 'lcobucci/clock', constraint: '^2.3 || ^3.0')]
+    #[Builds(ClockInterface::class, package: 'lcobucci/clock', constraint: '^3.0')]
     public static function lcobucci(): ClockInterface
     {
         return \Lcobucci\Clock\SystemClock::fromSystemTimezone();
@@ -81,12 +81,6 @@ final class Psr20
     public static function lendable(): ClockInterface
     {
         return new \Lendable\Clock\SystemClock();
-    }
-
-    #[Builds(ClockInterface::class, package: 'orisai/clock', constraint: '^1.1')]
-    public static function orisai(): ClockInterface
-    {
-        return new \Orisai\Clock\SystemClock();
     }
 
     #[Builds(ClockInterface::class, package: 'arokettu/system-clock', constraint: '^2.0')]

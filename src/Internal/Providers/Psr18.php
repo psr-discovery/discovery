@@ -35,7 +35,7 @@ final class Psr18
         return new \GuzzleHttp\Client();
     }
 
-    #[Builds(ClientInterface::class, package: 'symfony/http-client', constraint: '~4.3.7 || ^4.4.36 || ~5.3.13 || ^5.4.2 || ^6.0.2 || ^7.0 || ^8.0')]
+    #[Builds(ClientInterface::class, package: 'symfony/http-client', constraint: '^5.4.2 || ^6.0.2 || ^7.0 || ^8.0')]
     public static function symfony(Discovery $discovery): ClientInterface
     {
         return new \Symfony\Component\HttpClient\Psr18Client(
@@ -77,7 +77,7 @@ final class Psr18
         return new \Httpful\Client();
     }
 
-    #[Builds(ClientInterface::class, package: 'joomla/http', constraint: '^3.0 || ^4.0')]
+    #[Builds(ClientInterface::class, package: 'joomla/http', constraint: '^4.0')]
     public static function joomla(): ClientInterface
     {
         return new \Joomla\Http\Http();
@@ -100,7 +100,7 @@ final class Psr18
         return new \Art4\Requests\Psr\HttpClient();
     }
 
-    #[Builds(ClientInterface::class, package: 'cakephp/http', constraint: '^4.0 || ^5.0')]
+    #[Builds(ClientInterface::class, package: 'cakephp/http', constraint: '^5.0')]
     public static function cake(): ClientInterface
     {
         return new \Cake\Http\Client();

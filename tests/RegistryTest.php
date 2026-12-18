@@ -189,7 +189,6 @@ describe('built-in registry', function (): void {
     it('builds only test loggers, and only while testing is on', function (): void {
         expect(array_column(Registry::BUILDS[LoggerInterface::class], 'testing', 'package'))->toBe([
             'colinodell/psr-testlogger' => true,
-            'metasyntactical/inmemory-logger' => true,
             'fig/log-test' => true,
         ])
             ->and(array_column(Registry::HINTS[LoggerInterface::class], 'package'))->toContain('apix/log', 'monolog/monolog');

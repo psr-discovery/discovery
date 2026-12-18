@@ -35,12 +35,6 @@ final class Psr3
         return new \ColinODell\PsrTestLogger\TestLogger();
     }
 
-    #[Builds(LoggerInterface::class, package: 'metasyntactical/inmemory-logger', constraint: '^2.0', testing: true)]
-    public static function inMemory(): LoggerInterface
-    {
-        return new \MetaSyntactical\Log\InMemoryLogger\InMemoryLogger();
-    }
-
     #[Builds(LoggerInterface::class, package: 'fig/log-test', constraint: '^1.0', testing: true)]
     public static function figTest(): LoggerInterface
     {

@@ -82,37 +82,37 @@ final class Psr17
         return new \Http\Factory\Guzzle\UriFactory();
     }
 
-    #[Builds(RequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^2.0 || ^3.0')]
+    #[Builds(RequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
     public static function laminasRequestFactory(): RequestFactoryInterface
     {
         return new \Laminas\Diactoros\RequestFactory();
     }
 
-    #[Builds(ResponseFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^2.0 || ^3.0')]
+    #[Builds(ResponseFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
     public static function laminasResponseFactory(): ResponseFactoryInterface
     {
         return new \Laminas\Diactoros\ResponseFactory();
     }
 
-    #[Builds(ServerRequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^2.0 || ^3.0')]
+    #[Builds(ServerRequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
     public static function laminasServerRequestFactory(): ServerRequestFactoryInterface
     {
         return new \Laminas\Diactoros\ServerRequestFactory();
     }
 
-    #[Builds(StreamFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^2.0 || ^3.0')]
+    #[Builds(StreamFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
     public static function laminasStreamFactory(): StreamFactoryInterface
     {
         return new \Laminas\Diactoros\StreamFactory();
     }
 
-    #[Builds(UploadedFileFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^2.0 || ^3.0')]
+    #[Builds(UploadedFileFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
     public static function laminasUploadedFileFactory(): UploadedFileFactoryInterface
     {
         return new \Laminas\Diactoros\UploadedFileFactory();
     }
 
-    #[Builds(UriFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^2.0 || ^3.0')]
+    #[Builds(UriFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
     public static function laminasUriFactory(): UriFactoryInterface
     {
         return new \Laminas\Diactoros\UriFactory();

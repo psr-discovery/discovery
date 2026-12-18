@@ -46,11 +46,11 @@ final class Registry
             ],
             [
                 'package' => 'laminas/laminas-diactoros',
-                'constraint' => '^2.0 || ^3.0',
+                'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::laminasRequestFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['2.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -147,11 +147,11 @@ final class Registry
             ],
             [
                 'package' => 'laminas/laminas-diactoros',
-                'constraint' => '^2.0 || ^3.0',
+                'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::laminasResponseFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['2.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -248,11 +248,11 @@ final class Registry
             ],
             [
                 'package' => 'laminas/laminas-diactoros',
-                'constraint' => '^2.0 || ^3.0',
+                'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::laminasStreamFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['2.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -340,11 +340,11 @@ final class Registry
             ],
             [
                 'package' => 'laminas/laminas-diactoros',
-                'constraint' => '^2.0 || ^3.0',
+                'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::laminasServerRequestFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['2.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -423,11 +423,11 @@ final class Registry
             ],
             [
                 'package' => 'laminas/laminas-diactoros',
-                'constraint' => '^2.0 || ^3.0',
+                'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::laminasUploadedFileFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['2.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -515,11 +515,11 @@ final class Registry
             ],
             [
                 'package' => 'laminas/laminas-diactoros',
-                'constraint' => '^2.0 || ^3.0',
+                'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::laminasUriFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['2.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -625,13 +625,10 @@ final class Registry
             ],
             [
                 'package' => 'symfony/http-client',
-                'constraint' => '~4.3.7 || ^4.4.36 || ~5.3.13 || ^5.4.2 || ^6.0.2 || ^7.0 || ^8.0',
+                'constraint' => '^5.4.2 || ^6.0.2 || ^7.0 || ^8.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr18::symfony',
                 'testing' => false,
                 'bounds' => [
-                    ['4.3.7.0-dev', '>=', '4.4.0.0-dev', '<'],
-                    ['4.4.36.0-dev', '>=', '5.0.0.0-dev', '<'],
-                    ['5.3.13.0-dev', '>=', '5.4.0.0-dev', '<'],
                     ['5.4.2.0-dev', '>=', '6.0.0.0-dev', '<'],
                     ['6.0.2.0-dev', '>=', '9.0.0.0-dev', '<'],
                 ],
@@ -684,11 +681,11 @@ final class Registry
             ],
             [
                 'package' => 'joomla/http',
-                'constraint' => '^3.0 || ^4.0',
+                'constraint' => '^4.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr18::joomla',
                 'testing' => false,
                 'bounds' => [
-                    ['3.0.0.0-dev', '>=', '5.0.0.0-dev', '<'],
+                    ['4.0.0.0-dev', '>=', '5.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -711,11 +708,11 @@ final class Registry
             ],
             [
                 'package' => 'cakephp/http',
-                'constraint' => '^4.0 || ^5.0',
+                'constraint' => '^5.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr18::cake',
                 'testing' => false,
                 'bounds' => [
-                    ['4.0.0.0-dev', '>=', '6.0.0.0-dev', '<'],
+                    ['5.0.0.0-dev', '>=', '6.0.0.0-dev', '<'],
                 ],
             ],
         ],
@@ -749,11 +746,11 @@ final class Registry
             ],
             [
                 'package' => 'lcobucci/clock',
-                'constraint' => '^2.3 || ^3.0',
+                'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr20::lcobucci',
                 'testing' => false,
                 'bounds' => [
-                    ['2.3.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -829,15 +826,6 @@ final class Registry
                 ],
             ],
             [
-                'package' => 'orisai/clock',
-                'constraint' => '^1.1',
-                'build' => 'PsrDiscovery\\Internal\\Providers\\Psr20::orisai',
-                'testing' => false,
-                'bounds' => [
-                    ['1.1.0.0-dev', '>=', '2.0.0.0-dev', '<'],
-                ],
-            ],
-            [
                 'package' => 'arokettu/system-clock',
                 'constraint' => '^2.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr20::arokettu',
@@ -891,15 +879,6 @@ final class Registry
                 'testing' => true,
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
-                ],
-            ],
-            [
-                'package' => 'metasyntactical/inmemory-logger',
-                'constraint' => '^2.0',
-                'build' => 'PsrDiscovery\\Internal\\Providers\\Psr3::inMemory',
-                'testing' => true,
-                'bounds' => [
-                    ['2.0.0.0-dev', '>=', '3.0.0.0-dev', '<'],
                 ],
             ],
             [
