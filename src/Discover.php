@@ -53,6 +53,11 @@ final class Discover
         return self::discovery()->get(ContainerInterface::class);
     }
 
+    public static function detach(?ContainerInterface $container = null): void
+    {
+        self::configure(static fn(Discovery $discovery): Discovery => $discovery->withoutContainer($container));
+    }
+
     public static function discovery(): Discovery
     {
         return self::$discovery ??= new Discovery()->withTesting(self::testingRequested());

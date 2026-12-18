@@ -52,6 +52,8 @@ When a source calls back into discovery for the interface it is resolving, the c
 
 In a Laravel application (12 or 13, Octane and Acorn included) nothing needs to be done: Laravel's package discovery registers `PsrDiscovery\Bridge\Laravel\DiscoveryServiceProvider`, which attaches the application's container as soon as discovery is installed, even when only a library required it. A library that calls `Discover::logger()` gets the log channel the application configured and `Discover::simpleCache()` its default cache store. Each lookup asks the container Laravel holds at that moment, so Octane's per-request copy of the application is the one that answers. Laravel's PSR-6 pool needs `symfony/cache` and its PSR-7 request needs `symfony/psr-http-message-bridge`; until they are installed, discovery does not ask Laravel for them.
 
+In a Symfony application (6.4, 7.4 or 8), Symfony Flex registers `PsrDiscovery\Bridge\Symfony\DiscoveryBundle`, because the package's type is `symfony-bundle`. Without Flex, add it to `config/bundles.php`. Symfony keeps its PSR services private, so the bundle's `build()` adds the bundle itself as a compiler pass, and its `process()` collects the PSR interfaces the application has a service for (the logger, the `cache.app` pool, the clock, the event dispatcher, and whatever else the application aliases to a PSR interface) into one service locator. `boot()` attaches that locator and `shutdown()` detaches it unless another container was attached since, so a rebooted kernel, a test that boots several kernels or FrankenPHP's kernel reset never leaves a stale container behind. Symfony's PSR-18 client works only with PSR-17 factories, so discovery takes it from Symfony only once the application has PSR-17 factory services or `php-http/discovery` or `nyholm/psr7` is installed. Until then, the built-in providers build one.
+
 Elsewhere, attach the container yourself. `Host` wraps one when its `has()` cannot be trusted or when the application's services are not bound to the PSR interfaces:
 
 ```php
@@ -100,9 +102,9 @@ $fresh = $discovery->make(ClientInterface::class);
 $known = $discovery->has(ClientInterface::class);
 ```
 
-`withPreferred()` moves the named packages ahead of the others, and `withProvider()` adds providers ahead of the ones the engine has. Because the engine is a PSR-11 container, any container that delegates lookups can use it as a fallback for the PSR interfaces it has no entry for.
+`withoutContainer()` detaches the host container, or with an argument only that container, and returns the engine unchanged when another one is attached. `withPreferred()` moves the named packages ahead of the others, and `withProvider()` adds providers ahead of the ones the engine has. Because the engine is a PSR-11 container, any container that delegates lookups can use it as a fallback for the PSR interfaces it has no entry for.
 
-`Discover` holds one engine for the process. `Discover::discovery()` returns it, `Discover::configure()` replaces it with what your closure returns, and `Discover::attach()`, `Discover::prefer()`, `Discover::register()`, `Discover::fake()` and `Discover::testing()` are shortcuts for the matching `with` methods. `Discover::reset()` discards the engine and everything configured on it.
+`Discover` holds one engine for the process. `Discover::discovery()` returns it, `Discover::configure()` replaces it with what your closure returns, and `Discover::attach()`, `Discover::prefer()`, `Discover::register()`, `Discover::fake()` and `Discover::testing()` are shortcuts for the matching `with` methods. `Discover::detach()` is the shortcut for `withoutContainer()`. `Discover::reset()` discards the engine and everything configured on it.
 
 ### Explaining a result
 

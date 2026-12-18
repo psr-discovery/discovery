@@ -314,6 +314,33 @@ describe('host container', function (): void {
     });
 });
 
+describe('detaching the host container', function (): void {
+    it('detaches the container it is given', function (): void {
+        Packages::install(['fixture/english' => '1.0.0']);
+        $host = new HostContainer([Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()]);
+
+        expect(new Discovery(english())->withContainer($host)->withoutContainer($host)->get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
+    });
+
+    it('keeps another container, and what it has built, when given a different one', function (): void {
+        Packages::install(['fixture/english' => '1.0.0']);
+        $discovery = new Discovery(english())->withContainer(new HostContainer([Mailer::class => static fn(): Mailer => new Mailer(new FakeGreeter())]));
+        $greeter = $discovery->get(Greeter::class);
+
+        $kept = $discovery->withoutContainer(new HostContainer());
+
+        expect($kept)->toBe($discovery)
+            ->and($kept->get(Greeter::class))->toBe($greeter);
+    });
+
+    it('detaches whatever is attached when given nothing', function (): void {
+        Packages::install(['fixture/english' => '1.0.0']);
+        $discovery = new Discovery(english())->withContainer(new HostContainer([Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()]));
+
+        expect($discovery->withoutContainer()->get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
+    });
+});
+
 describe('PSR-11', function (): void {
     it('is a container', function (): void {
         expect(new Discovery())->toBeInstanceOf(ContainerInterface::class)

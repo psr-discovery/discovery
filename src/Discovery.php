@@ -113,6 +113,16 @@ final readonly class Discovery implements ContainerInterface
     }
 
     #[NoDiscard]
+    public function withoutContainer(?ContainerInterface $container = null): self
+    {
+        if ($container instanceof ContainerInterface && $container !== $this->configuration->container) {
+            return $this;
+        }
+
+        return $this->configure(container: null);
+    }
+
+    #[NoDiscard]
     public function withPreferred(string ...$packages): self
     {
         return $this->configure(preferred: array_values($packages));

@@ -156,6 +156,33 @@ it('attaches and detaches the host container', function (): void {
     expect(Discover::get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
 });
 
+it('detaches the host container only when it is still the one attached', function (): void {
+    Packages::install(['fixture/english' => '1.0.0']);
+    Discover::register(...greeters());
+    $first = new HostContainer([Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()]);
+    $second = new HostContainer([Greeter::class => static fn(): FakeGreeter => new FakeGreeter()]);
+    Discover::attach($first);
+    Discover::attach($second);
+
+    Discover::detach($first);
+
+    expect(Discover::get(Greeter::class))->toBeInstanceOf(FakeGreeter::class);
+
+    Discover::detach($second);
+
+    expect(Discover::get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
+});
+
+it('detaches any host container when given none', function (): void {
+    Packages::install(['fixture/english' => '1.0.0']);
+    Discover::register(...greeters());
+    Discover::attach(new HostContainer([Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()]));
+
+    Discover::detach();
+
+    expect(Discover::get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
+});
+
 it('has a typed shortcut for every PSR interface', function (string $method, string $interface): void {
     $instance = $this->createStub($interface);
     Discover::fake($interface, $instance);
