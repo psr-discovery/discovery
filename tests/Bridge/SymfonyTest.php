@@ -20,6 +20,7 @@ use Symfony\Component\Cache\Psr16Cache;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpClient\Psr18Client;
+use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 /**
  * @param (Closure(ContainerBuilder): void)|null $services
@@ -50,10 +51,12 @@ afterEach(function (): void {
     Discover::reset();
 });
 
-it('is a bundle that Symfony Flex registers', function (): void {
+it('is the bundle Symfony Flex derives from the package namespace', function (): void {
     $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/composer.json'), true);
 
-    expect($manifest['type'])->toBe('symfony-bundle');
+    expect($manifest)->not->toHaveKey('type')
+        ->and($manifest['autoload']['psr-4'])->toBe(['PsrDiscovery\\' => 'src/'])
+        ->and(is_subclass_of('PsrDiscovery\\PsrDiscoveryBundle', AbstractBundle::class))->toBeTrue();
 });
 
 it('gives the services the application configured', function (string $interface, string $id): void {

@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PsrDiscovery\Bridge\Symfony;
+namespace PsrDiscovery;
 
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
-use PsrDiscovery\Discover;
-use PsrDiscovery\Host;
 use PsrDiscovery\Internal\Registry;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
@@ -19,7 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
-final class DiscoveryBundle extends AbstractBundle implements CompilerPassInterface
+final class PsrDiscoveryBundle extends AbstractBundle implements CompilerPassInterface
 {
     private const string LOCATOR = 'psr_discovery.host';
 

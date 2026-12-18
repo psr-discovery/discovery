@@ -6,7 +6,7 @@ namespace PsrDiscovery\Tests\Fixtures;
 
 use Closure;
 use Override;
-use PsrDiscovery\Bridge\Symfony\DiscoveryBundle;
+use PsrDiscovery\PsrDiscoveryBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -31,7 +31,7 @@ final class SymfonyKernel extends Kernel
     #[Override]
     public function registerBundles(): iterable
     {
-        return [new FrameworkBundle(), new DiscoveryBundle()];
+        return [new FrameworkBundle(), new PsrDiscoveryBundle()];
     }
 
     #[Override]

@@ -5,7 +5,6 @@
     "MIT",
     "Apache-2.0"
   ],
-  "type": "symfony-bundle",
   "keywords": [
     "psr",
     "discovery",
@@ -36,6 +35,13 @@
     }
   },
   "extra": {
+    "config-plugin": {
+      "bootstrap-console": "yii.php",
+      "bootstrap-web": "yii.php"
+    },
+    "config-plugin-options": {
+      "source-directory": "config"
+    },
     "laravel": {
       "providers": [
         "PsrDiscovery\\Bridge\\Laravel\\DiscoveryServiceProvider"
@@ -45,8 +51,8 @@
       "can-discover": true,
       "ignore": [
         "src/Bridge/Laravel",
-        "src/Bridge/Symfony",
-        "src/Internal"
+        "src/Internal",
+        "src/PsrDiscoveryBundle.php"
       ]
     }
   }

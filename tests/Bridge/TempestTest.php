@@ -53,8 +53,12 @@ it('is discovered by Tempest, apart from the other bridges and the internals', f
 
     expect($manifest['extra']['tempest'])->toBe([
         'can-discover' => true,
-        'ignore' => ['src/Bridge/Laravel', 'src/Bridge/Symfony', 'src/Internal'],
+        'ignore' => ['src/Bridge/Laravel', 'src/Internal', 'src/PsrDiscoveryBundle.php'],
     ]);
+
+    foreach ($manifest['extra']['tempest']['ignore'] as $path) {
+        expect(file_exists(dirname(__DIR__, 2) . '/' . $path))->toBeTrue();
+    }
 });
 
 it('gives the logger Tempest builds with an initializer', function (): void {
