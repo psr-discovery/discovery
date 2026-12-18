@@ -154,37 +154,31 @@ final class Psr17
         return new \Slim\Psr7\Factory\UriFactory();
     }
 
-    #[Builds(RequestFactoryInterface::class, package: 'typo3/cms-core', constraint: '^11.0')]
-    public static function typo3RequestFactory(): RequestFactoryInterface
-    {
-        return new \TYPO3\CMS\Core\Http\RequestFactory();
-    }
-
-    #[Builds(ResponseFactoryInterface::class, package: 'typo3/cms-core', constraint: '^11.0 || ^12.0 || ^13.0 || ^14.0')]
+    #[Builds(ResponseFactoryInterface::class, package: 'typo3/cms-core', constraint: '^12.0 || ^13.0 || ^14.0')]
     public static function typo3ResponseFactory(): ResponseFactoryInterface
     {
         return new \TYPO3\CMS\Core\Http\ResponseFactory();
     }
 
-    #[Builds(ServerRequestFactoryInterface::class, package: 'typo3/cms-core', constraint: '^11.0 || ^12.0 || ^13.0 || ^14.0')]
+    #[Builds(ServerRequestFactoryInterface::class, package: 'typo3/cms-core', constraint: '^12.0 || ^13.0 || ^14.0')]
     public static function typo3ServerRequestFactory(): ServerRequestFactoryInterface
     {
         return new \TYPO3\CMS\Core\Http\ServerRequestFactory();
     }
 
-    #[Builds(StreamFactoryInterface::class, package: 'typo3/cms-core', constraint: '^11.0 || ^12.0 || ^13.0 || ^14.0')]
+    #[Builds(StreamFactoryInterface::class, package: 'typo3/cms-core', constraint: '^12.0 || ^13.0 || ^14.0')]
     public static function typo3StreamFactory(): StreamFactoryInterface
     {
         return new \TYPO3\CMS\Core\Http\StreamFactory();
     }
 
-    #[Builds(UploadedFileFactoryInterface::class, package: 'typo3/cms-core', constraint: '^11.0 || ^12.0 || ^13.0 || ^14.0')]
+    #[Builds(UploadedFileFactoryInterface::class, package: 'typo3/cms-core', constraint: '^12.0 || ^13.0 || ^14.0')]
     public static function typo3UploadedFileFactory(): UploadedFileFactoryInterface
     {
         return new \TYPO3\CMS\Core\Http\UploadedFileFactory();
     }
 
-    #[Builds(UriFactoryInterface::class, package: 'typo3/cms-core', constraint: '^11.0 || ^12.0 || ^13.0 || ^14.0')]
+    #[Builds(UriFactoryInterface::class, package: 'typo3/cms-core', constraint: '^12.0 || ^13.0 || ^14.0')]
     public static function typo3UriFactory(): UriFactoryInterface
     {
         return new \TYPO3\CMS\Core\Http\UriFactory();

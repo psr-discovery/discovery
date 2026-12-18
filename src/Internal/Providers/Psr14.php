@@ -12,5 +12,5 @@ use PsrDiscovery\Internal\Hint;
 #[Hint(EventDispatcherInterface::class, package: 'yiisoft/event-dispatcher', constraint: '^1.0')]
 #[Hint(EventDispatcherInterface::class, package: 'carlosas/simple-event-dispatcher', constraint: '^0.1.0 || ^0.2')]
 #[Hint(EventDispatcherInterface::class, package: 'hyperf/event', constraint: '^3.0')]
-#[Hint(EventDispatcherInterface::class, package: 'typo3/cms-core', constraint: '^11.0 || ^12.0 || ^13.0 || ^14.0')]
+#[Hint(EventDispatcherInterface::class, package: 'typo3/cms-core', constraint: '^12.0 || ^13.0 || ^14.0')]
 final class Psr14 {}

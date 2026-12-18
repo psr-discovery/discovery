@@ -63,15 +63,6 @@ final class Registry
                 ],
             ],
             [
-                'package' => 'typo3/cms-core',
-                'constraint' => '^11.0',
-                'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::typo3RequestFactory',
-                'testing' => false,
-                'bounds' => [
-                    ['11.0.0.0-dev', '>=', '12.0.0.0-dev', '<'],
-                ],
-            ],
-            [
                 'package' => 'nimbly/capsule',
                 'constraint' => '^2.0 || ^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::nimblyRequestFactory',
@@ -174,11 +165,11 @@ final class Registry
             ],
             [
                 'package' => 'typo3/cms-core',
-                'constraint' => '^11.0 || ^12.0 || ^13.0 || ^14.0',
+                'constraint' => '^12.0 || ^13.0 || ^14.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::typo3ResponseFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['11.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
+                    ['12.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -275,11 +266,11 @@ final class Registry
             ],
             [
                 'package' => 'typo3/cms-core',
-                'constraint' => '^11.0 || ^12.0 || ^13.0 || ^14.0',
+                'constraint' => '^12.0 || ^13.0 || ^14.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::typo3StreamFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['11.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
+                    ['12.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -367,11 +358,11 @@ final class Registry
             ],
             [
                 'package' => 'typo3/cms-core',
-                'constraint' => '^11.0 || ^12.0 || ^13.0 || ^14.0',
+                'constraint' => '^12.0 || ^13.0 || ^14.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::typo3ServerRequestFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['11.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
+                    ['12.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -450,11 +441,11 @@ final class Registry
             ],
             [
                 'package' => 'typo3/cms-core',
-                'constraint' => '^11.0 || ^12.0 || ^13.0 || ^14.0',
+                'constraint' => '^12.0 || ^13.0 || ^14.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::typo3UploadedFileFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['11.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
+                    ['12.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -542,11 +533,11 @@ final class Registry
             ],
             [
                 'package' => 'typo3/cms-core',
-                'constraint' => '^11.0 || ^12.0 || ^13.0 || ^14.0',
+                'constraint' => '^12.0 || ^13.0 || ^14.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr17::typo3UriFactory',
                 'testing' => false,
                 'bounds' => [
-                    ['11.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
+                    ['12.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -634,11 +625,15 @@ final class Registry
             ],
             [
                 'package' => 'symfony/http-client',
-                'constraint' => '^4.3 || ^5.0 || ^6.0 || ^7.0 || ^8.0',
+                'constraint' => '~4.3.7 || ^4.4.36 || ~5.3.13 || ^5.4.2 || ^6.0.2 || ^7.0 || ^8.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr18::symfony',
                 'testing' => false,
                 'bounds' => [
-                    ['4.3.0.0-dev', '>=', '9.0.0.0-dev', '<'],
+                    ['4.3.7.0-dev', '>=', '4.4.0.0-dev', '<'],
+                    ['4.4.36.0-dev', '>=', '5.0.0.0-dev', '<'],
+                    ['5.3.13.0-dev', '>=', '5.4.0.0-dev', '<'],
+                    ['5.4.2.0-dev', '>=', '6.0.0.0-dev', '<'],
+                    ['6.0.2.0-dev', '>=', '9.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -1191,9 +1186,9 @@ final class Registry
             ],
             [
                 'package' => 'typo3/cms-core',
-                'constraint' => '^11.0 || ^12.0 || ^13.0 || ^14.0',
+                'constraint' => '^12.0 || ^13.0 || ^14.0',
                 'bounds' => [
-                    ['11.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
+                    ['12.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
                 ],
             ],
         ],
@@ -1595,9 +1590,9 @@ final class Registry
             ],
             [
                 'package' => 'typo3/cms-core',
-                'constraint' => '^11.0 || ^12.0 || ^13.0 || ^14.0',
+                'constraint' => '^12.0 || ^13.0 || ^14.0',
                 'bounds' => [
-                    ['11.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
+                    ['12.0.0.0-dev', '>=', '15.0.0.0-dev', '<'],
                 ],
             ],
             [
