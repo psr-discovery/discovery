@@ -54,6 +54,8 @@ In a Laravel application (12 or 13, Octane and Acorn included) nothing needs to 
 
 In a Symfony application (6.4, 7.4 or 8), Symfony Flex registers `PsrDiscovery\Bridge\Symfony\DiscoveryBundle`, because the package's type is `symfony-bundle`. Without Flex, add it to `config/bundles.php`. Symfony keeps its PSR services private, so the bundle's `build()` adds the bundle itself as a compiler pass, and its `process()` collects the PSR interfaces the application has a service for (the logger, the `cache.app` pool, the clock, the event dispatcher, and whatever else the application aliases to a PSR interface) into one service locator. `boot()` attaches that locator and `shutdown()` detaches it unless another container was attached since, so a rebooted kernel, a test that boots several kernels or FrankenPHP's kernel reset never leaves a stale container behind. Symfony's PSR-18 client works only with PSR-17 factories, so discovery takes it from Symfony only once the application has PSR-17 factory services or `php-http/discovery` or `nyholm/psr7` is installed. Until then, the built-in providers build one.
 
+In a Tempest application (3.10 or later), Tempest discovers `PsrDiscovery\Bridge\Tempest\DiscoveryHandler`, because the package opts in with `extra.tempest.can-discover`, and its `attach()` runs once the kernel has booted. Tempest's container reports only the services that were registered with it, so the bridge also asks Tempest's initializers whether they build an interface. The logger comes from `tempest/log`, the clock is Tempest's clock as a PSR-20 clock, and the PSR-6 pool is the one behind the default cache, unless `CACHE_ENABLED` turns caching off. Each lookup asks the container Tempest holds at that moment.
+
 Elsewhere, attach the container yourself. `Host` wraps one when its `has()` cannot be trusted or when the application's services are not bound to the PSR interfaces:
 
 ```php
@@ -69,7 +71,7 @@ Discover::attach(
 );
 ```
 
-`Host::of()` takes a container, or a closure that returns the current one and is called on every lookup. `Host::with()` answers an interface from a closure that receives the container, and `Host::withCondition()` claims an interface the container has only while the closure returns `true`. Each `with` method returns a new `Host`.
+`Host::of()` takes a container, or a closure that returns the current one and is called on every lookup. `Host::with()` answers an interface from a closure that receives the container, and `Host::withCondition()` claims an interface, from the container or from a `with()` entry, only while the closure returns `true`. Each `with` method returns a new `Host`.
 
 ### Shared and fresh instances
 

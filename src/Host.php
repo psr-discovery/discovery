@@ -41,13 +41,13 @@ final readonly class Host implements ContainerInterface
     #[Override]
     public function has(string $id): bool
     {
-        if (isset($this->entries[$id])) {
-            return true;
-        }
-
         $container = ($this->container)();
 
-        return isset($this->conditions[$id]) ? ($this->conditions[$id])($container) : $container->has($id);
+        if (isset($this->conditions[$id])) {
+            return ($this->conditions[$id])($container);
+        }
+
+        return isset($this->entries[$id]) || $container->has($id);
     }
 
     /**

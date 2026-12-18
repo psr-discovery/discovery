@@ -58,6 +58,22 @@ it('claims an entry the container binds only while its condition holds', functio
         ->and($host->has(Greeter::class))->toBeTrue();
 });
 
+it('claims an entry only while its condition holds', function (): void {
+    $available = false;
+    $host = Host::of(new HostContainer())
+        ->with(Greeter::class, static fn(): FrenchGreeter => new FrenchGreeter())
+        ->withCondition(Greeter::class, static function () use (&$available): bool {
+            return $available;
+        });
+
+    expect($host->has(Greeter::class))->toBeFalse();
+
+    $available = true;
+
+    expect($host->has(Greeter::class))->toBeTrue()
+        ->and($host->get(Greeter::class))->toBeInstanceOf(FrenchGreeter::class);
+});
+
 it('returns a new host from each with method', function (): void {
     $host = Host::of(new HostContainer());
     $with = $host->with(Greeter::class, static fn(): EnglishGreeter => new EnglishGreeter());

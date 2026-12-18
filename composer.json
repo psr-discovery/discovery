@@ -40,6 +40,14 @@
       "providers": [
         "PsrDiscovery\\Bridge\\Laravel\\DiscoveryServiceProvider"
       ]
+    },
+    "tempest": {
+      "can-discover": true,
+      "ignore": [
+        "src/Bridge/Laravel",
+        "src/Bridge/Symfony",
+        "src/Internal"
+      ]
     }
   }
 }
