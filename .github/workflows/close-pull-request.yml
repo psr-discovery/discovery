@@ -1,0 +1,18 @@
+name: Close pull request
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close and point to the monorepo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr close "$PR" --comment "This repository is a read-only split of https://github.com/psr-discovery/psr-discovery. Please open your pull request there."

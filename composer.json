@@ -1,0 +1,43 @@
+{
+  "name": "psr-discovery/discovery",
+  "description": "Resolve PSR implementations: your application's own services first, a tested default second, and an error that says what to install last.",
+  "license": [
+    "MIT",
+    "Apache-2.0"
+  ],
+  "type": "library",
+  "keywords": [
+    "psr",
+    "discovery",
+    "psr-3",
+    "psr-6",
+    "psr-11",
+    "psr-14",
+    "psr-16",
+    "psr-17",
+    "psr-18",
+    "psr-20",
+    "container"
+  ],
+  "homepage": "https://github.com/psr-discovery/discovery",
+  "support": {
+    "issues": "https://github.com/psr-discovery/psr-discovery/issues",
+    "source": "https://github.com/psr-discovery/psr-discovery"
+  },
+  "require": {
+    "php": "^8.5",
+    "composer-runtime-api": "^2.2",
+    "composer/semver": "^3.4",
+    "psr/container": "^2.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "PsrDiscovery\\": "src/"
+    }
+  },
+  "extra": {
+    "branch-alias": {
+      "dev-main": "2.0.x-dev"
+    }
+  }
+}

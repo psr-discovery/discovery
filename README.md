@@ -1,0 +1,124 @@
+# psr-discovery/discovery
+
+Resolve PSR implementations for libraries and SDKs: the application's own services first, a tested default second, and an error that says what to install last.
+
+> **Status:** 2.0 is in development. The engine and the `Discover` facade are complete. The registry of supported implementations and the Laravel, Symfony and Tempest bridges land before 2.0.0.
+
+## Installation
+
+```bash
+composer require psr-discovery/discovery
+```
+
+It needs PHP 8.5 or newer. At runtime it requires only `psr/container` and `composer/semver`; the PSR interfaces it resolves are yours to install.
+
+## Quickstart
+
+A library asks for what it needs and lets the application decide what that is:
+
+```php
+use Psr\Http\Client\ClientInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use PsrDiscovery\Discover;
+
+final class Sdk
+{
+    public function __construct(
+        private ?ClientInterface $client = null,
+        private ?LoggerInterface $logger = null,
+    ) {
+        $this->client ??= Discover::httpClient();
+        $this->logger ??= Discover::find(LoggerInterface::class) ?? new NullLogger();
+    }
+}
+```
+
+`Discover::httpClient()` returns the client the application registered, or builds one from a package that is installed, or throws an exception that says which package to install. `Discover::find()` returns `null` instead of throwing, for dependencies that are optional.
+
+## Core concepts
+
+### Where an instance comes from
+
+Every lookup tries three sources in order and stops at the first that answers:
+
+1. **Bindings** set with `Discover::fake()` or `Discovery::withBinding()`.
+2. **The host container.** Once an application attaches its PSR-11 container with `Discover::attach()`, every interface it has an entry for comes from there. Discovery never keeps what the container returns, so request scopes and worker resets behave as the container intends.
+3. **Providers.** A `Provider` is one package with a version range (`$package`, `$constraint`) and the interfaces it can build (`$builds`, each a closure that receives the engine). The first provider whose package is installed in a version the range allows builds the instance.
+
+When a source calls back into discovery for the interface it is resolving, the call continues with the next source. A container whose own factory calls `Discover::httpClient()` gets a built client and not an infinite loop, and a binding can decorate what the providers build.
+
+### Shared and fresh instances
+
+`Discover::get()` and `Discovery::get()` keep what a provider or a binding closure built and return it again. `Discover::make()` and `Discovery::make()` build a new instance on every call. `Discover::has()` reports whether a lookup would find something, without building anything.
+
+### Typed shortcuts
+
+Each PSR interface has a shortcut with a native return type: `Discover::cache()`, `Discover::clock()`, `Discover::container()`, `Discover::eventDispatcher()`, `Discover::httpClient()`, `Discover::httpRequestFactory()`, `Discover::httpResponseFactory()`, `Discover::httpServerRequestFactory()`, `Discover::httpStreamFactory()`, `Discover::httpUploadedFileFactory()`, `Discover::httpUriFactory()`, `Discover::logger()` and `Discover::simpleCache()`. They throw like `get()`. Static analysers infer the type of `get()`, `find()` and `make()` from the class name you pass.
+
+### The engine and the facade
+
+`Discovery` is the engine: an immutable PSR-11 container. Each `with` method returns a new engine with its own shared instances:
+
+```php
+use PsrDiscovery\Discovery;
+use PsrDiscovery\Provider;
+
+$discovery = new Discovery(
+    new Provider('acme/http', '^2.0', [ClientInterface::class => static fn(Discovery $d) => new Acme\Http\Client()]),
+)
+    ->withContainer($container)
+    ->withPreferred('acme/http')
+    ->withProvider($another)
+    ->withTesting(false)
+    ->withBinding(LoggerInterface::class, $logger);
+
+$client = $discovery->get(ClientInterface::class);
+$logger = $discovery->find(LoggerInterface::class);
+$fresh = $discovery->make(ClientInterface::class);
+$known = $discovery->has(ClientInterface::class);
+```
+
+`withPreferred()` moves the named packages ahead of the others, and `withProvider()` adds providers ahead of the ones the engine has. Because the engine is a PSR-11 container, any container that delegates lookups can use it as a fallback for the PSR interfaces it has no entry for.
+
+`Discover` holds one engine for the process. `Discover::discovery()` returns it, `Discover::configure()` replaces it with what your closure returns, and `Discover::attach()`, `Discover::prefer()`, `Discover::register()`, `Discover::fake()` and `Discover::testing()` are shortcuts for the matching `with` methods. `Discover::reset()` discards the engine and everything configured on it.
+
+### Explaining a result
+
+`Discover::explain()` and `Discovery::explain()` return an `Explanation` of what was tried:
+
+```php
+echo Discover::explain(ClientInterface::class);
+```
+
+```text
+Psr\Http\Client\ClientInterface: GuzzleHttp\Client from guzzlehttp/guzzle 7.10.0
+  - container: not bound
+  - symfony/http-client ^7.0: not installed
+  - guzzlehttp/guzzle ^7.0: selected, 7.10.0 installed
+```
+
+`Explanation::$id` is the interface and `Explanation::$attempts` the list of `Attempt` values, in the order they were tried. `$found`, `$selected`, `$source`, `$package` and `$class` describe the attempt that answered, and are `null` (or `false`) when nothing did. Each `Attempt` has a `Source` (`Source::Binding`, `Source::Container` or `Source::Provider`), its `$outcome` (an `Outcome`), and where they apply the provider's `$package` and `$constraint`, the `$installed` version, the `$class` that was returned and the `$error` a builder threw. The outcomes are `Outcome::Selected`, `Outcome::Missing` (the container has no entry), `Outcome::NotInstalled`, `Outcome::Unsatisfied` (installed in a version outside the range), `Outcome::Failed` (the builder threw), `Outcome::WrongType` and `Outcome::TestingOnly`.
+
+## Testing
+
+Replace any dependency for the rest of the process with `Discover::fake()`, and discard every change with `Discover::reset()`:
+
+```php
+beforeEach(fn() => Discover::fake(ClientInterface::class, new MockClient()));
+afterEach(fn() => Discover::reset());
+```
+
+Providers whose `$testing` flag is set (`testing: true`) build fakes and mocks. They are never used unless testing is switched on, with `Discover::testing()` or by setting the environment variable `PSR_DISCOVERY_TESTING=1` (also read from `$_SERVER` and `$_ENV`, where dotenv loaders put it). While it is on, they are tried before every other provider. Discovery never guesses from the presence of PHPUnit or Pest, so a production install that kept its dev dependencies still gets real implementations.
+
+## Errors
+
+- `NotDiscovered` is thrown by `get()`, `make()` and the shortcuts when no source answers. Its message names the interface, any installed package that was outside its range or failed to build, and the `composer require` that fixes it. `NotDiscovered::$explanation` holds the full `Explanation`, `NotDiscovered::$packages` the packages that would provide the interface, and `getPrevious()` the first exception a builder threw. It implements PSR-11's `NotFoundExceptionInterface`.
+- `InvalidBinding` is thrown when a binding is not an instance of its interface, or a binding closure returns something that is not. `InvalidBinding::$id` names the interface and `InvalidBinding::$type` what was given. It implements PSR-11's `ContainerExceptionInterface`.
+- An exception thrown by the host container is not caught: the application said it has the service, so a failure to build it is the application's to see.
+
+## Next steps
+
+- [CHANGELOG](https://github.com/psr-discovery/psr-discovery/blob/main/CHANGELOG.md)
+- [Contributing](https://github.com/psr-discovery/psr-discovery/blob/main/CONTRIBUTING.md)
+- [Version 1](https://github.com/psr-discovery/discovery/tree/1.x), which receives fixes and registry updates through 2027-12-31
