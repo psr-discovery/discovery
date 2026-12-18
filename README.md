@@ -60,6 +60,8 @@ In a Yii 3 application, Yii's config plugin (`yiisoft/config` 1.1 or later) adds
 
 In a CakePHP 5 application, install [`psr-discovery/cakephp`](https://github.com/psr-discovery/cakephp) and run `bin/cake plugin load PsrDiscovery/CakePHP`. The plugin attaches the application's container and also gives the configured loggers and the default cache.
 
+In a Drupal site (10.6 or 11), install [`psr-discovery/drupal`](https://github.com/psr-discovery/drupal). It attaches the site's container and gives the default logger channel, with no module to enable.
+
 Elsewhere, attach the container yourself. `Host` wraps one when its `has()` cannot be trusted or when the application's services are not bound to the PSR interfaces:
 
 ```php
