@@ -186,12 +186,12 @@ describe('built-in registry', function (): void {
             ->and($simple)->toBe(array_intersect_key($pools, $simple));
     });
 
-    it('offers the test loggers only while testing is on', function (): void {
+    it('builds only test loggers, and only while testing is on', function (): void {
         expect(array_column(Registry::BUILDS[LoggerInterface::class], 'testing', 'package'))->toBe([
             'colinodell/psr-testlogger' => true,
             'metasyntactical/inmemory-logger' => true,
             'fig/log-test' => true,
-            'apix/log' => false,
-        ]);
+        ])
+            ->and(array_column(Registry::HINTS[LoggerInterface::class], 'package'))->toContain('apix/log', 'monolog/monolog');
     });
 });

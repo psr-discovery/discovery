@@ -916,15 +916,6 @@ final class Registry
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
             ],
-            [
-                'package' => 'apix/log',
-                'constraint' => '^1.0',
-                'build' => 'PsrDiscovery\\Internal\\Providers\\Psr3::apix',
-                'testing' => false,
-                'bounds' => [
-                    ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
-                ],
-            ],
         ],
         'Psr\\Cache\\CacheItemPoolInterface' => [
             [
@@ -1504,6 +1495,13 @@ final class Registry
             ],
         ],
         'Psr\\Log\\LoggerInterface' => [
+            [
+                'package' => 'apix/log',
+                'constraint' => '^1.0',
+                'bounds' => [
+                    ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
+                ],
+            ],
             [
                 'package' => 'yiisoft/log',
                 'constraint' => '^1.0 || ^2.0',

@@ -8,6 +8,7 @@ use Psr\Log\LoggerInterface;
 use PsrDiscovery\Internal\Builds;
 use PsrDiscovery\Internal\Hint;
 
+#[Hint(LoggerInterface::class, package: 'apix/log', constraint: '^1.0')]
 #[Hint(LoggerInterface::class, package: 'yiisoft/log', constraint: '^1.0 || ^2.0')]
 #[Hint(LoggerInterface::class, package: 'graylog2/gelf-php', constraint: '^1.2 || ^2.0')]
 #[Hint(LoggerInterface::class, package: 'monolog/monolog', constraint: '^1.11 || ^2.0 || ^3.0')]
@@ -44,11 +45,5 @@ final class Psr3
     public static function figTest(): LoggerInterface
     {
         return new \Psr\Log\Test\TestLogger();
-    }
-
-    #[Builds(LoggerInterface::class, package: 'apix/log', constraint: '^1.0')]
-    public static function apix(): LoggerInterface
-    {
-        return new \Apix\Log\Logger();
     }
 }
