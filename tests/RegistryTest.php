@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
+use Psr\Cache\CacheItemPoolInterface;
+use Psr\Container\ContainerInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -11,8 +14,11 @@ use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
+use Psr\Log\LoggerInterface;
+use Psr\SimpleCache\CacheInterface;
 use PsrDiscovery\Discovery;
 use PsrDiscovery\Exceptions\NotDiscovered;
+use PsrDiscovery\Internal\Registry;
 use PsrDiscovery\Outcome;
 use PsrDiscovery\Provider;
 use PsrDiscovery\Source;
@@ -163,5 +169,29 @@ describe('built-in registry', function (): void {
         foreach ([ResponseFactoryInterface::class, ServerRequestFactoryInterface::class, StreamFactoryInterface::class, UploadedFileFactoryInterface::class, UriFactoryInterface::class] as $interface) {
             expect($discovery->get($interface))->toBe($factory);
         }
+    });
+
+    it('never builds a container or an event dispatcher, and names the installed ones', function (): void {
+        expect(Registry::BUILDS)->not->toHaveKey(ContainerInterface::class)
+            ->and(Registry::BUILDS)->not->toHaveKey(EventDispatcherInterface::class)
+            ->and(array_column(Registry::HINTS[ContainerInterface::class], 'package'))->toContain('symfony/dependency-injection', 'php-di/php-di', 'illuminate/container')
+            ->and(array_column(Registry::HINTS[EventDispatcherInterface::class], 'package'))->toContain('symfony/event-dispatcher', 'league/event');
+    });
+
+    it('builds one pool for PSR-6 and PSR-16 from each cache adapter that implements both', function (): void {
+        $simple = array_column(Registry::BUILDS[CacheInterface::class], 'build', 'package');
+        $pools = array_column(Registry::BUILDS[CacheItemPoolInterface::class], 'build', 'package');
+
+        expect(array_keys($simple))->toBe(['cache/array-adapter', 'cache/apcu-adapter', 'cache/void-adapter'])
+            ->and($simple)->toBe(array_intersect_key($pools, $simple));
+    });
+
+    it('offers the test loggers only while testing is on', function (): void {
+        expect(array_column(Registry::BUILDS[LoggerInterface::class], 'testing', 'package'))->toBe([
+            'colinodell/psr-testlogger' => true,
+            'metasyntactical/inmemory-logger' => true,
+            'fig/log-test' => true,
+            'apix/log' => false,
+        ]);
     });
 });

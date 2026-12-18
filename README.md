@@ -54,7 +54,7 @@ When a source calls back into discovery for the interface it is resolving, the c
 
 ### Typed shortcuts
 
-Each PSR interface has a shortcut with a native return type: `Discover::cache()`, `Discover::clock()`, `Discover::container()`, `Discover::eventDispatcher()`, `Discover::httpClient()`, `Discover::httpRequestFactory()`, `Discover::httpResponseFactory()`, `Discover::httpServerRequestFactory()`, `Discover::httpStreamFactory()`, `Discover::httpUploadedFileFactory()`, `Discover::httpUriFactory()`, `Discover::logger()` and `Discover::simpleCache()`. They throw like `get()`. Static analysers infer the type of `get()`, `find()` and `make()` from the class name you pass.
+Each PSR interface has a shortcut with a native return type: `Discover::cache()`, `Discover::clock()`, `Discover::container()`, `Discover::eventDispatcher()`, `Discover::httpClient()`, `Discover::httpRequestFactory()`, `Discover::httpResponseFactory()`, `Discover::httpServerRequestFactory()`, `Discover::httpStreamFactory()`, `Discover::httpUploadedFileFactory()`, `Discover::httpUriFactory()`, `Discover::logger()` and `Discover::simpleCache()`. They throw like `get()`. `Discover::container()` and `Discover::eventDispatcher()` never build anything: an empty container or a dispatcher nobody listens to would only hide a missing configuration, so they come from a binding or the host container. Static analysers infer the type of `get()`, `find()` and `make()` from the class name you pass.
 
 ### The engine and the facade
 
