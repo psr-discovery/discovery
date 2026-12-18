@@ -29,6 +29,7 @@ final class NotDiscovered extends RuntimeException implements NotFoundExceptionI
                 Outcome::WrongType => null === $attempt->package
                     ? " The container returned {$attempt->class}, which does not implement it."
                     : " {$attempt->package} {$attempt->installed} is installed but built {$attempt->class}, which does not implement it.",
+                Outcome::NeedsConfiguration => " {$attempt->package} {$attempt->installed} is installed but needs configuration: bind an instance or attach the container that configures it.",
                 default => '',
             };
         }

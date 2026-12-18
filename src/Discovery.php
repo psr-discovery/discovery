@@ -10,6 +10,7 @@ use Override;
 use Psr\Container\ContainerInterface;
 use PsrDiscovery\Exceptions\InvalidBinding;
 use PsrDiscovery\Exceptions\NotDiscovered;
+use PsrDiscovery\Internal\Candidate;
 use PsrDiscovery\Internal\Configuration;
 use PsrDiscovery\Internal\Packages;
 use PsrDiscovery\Internal\Resolution;
@@ -82,7 +83,7 @@ final readonly class Discovery implements ContainerInterface
     {
         return isset($this->configuration->bindings[$id])
             || true === $this->configuration->container?->has($id)
-            || array_any($this->candidates($id), fn(int $index): bool => $this->eligible($index));
+            || array_any($this->candidates($id), $this->eligible(...));
     }
 
     public function explain(string $id): Explanation
@@ -218,42 +219,49 @@ final readonly class Discovery implements ContainerInterface
 
     private function build(string $id, bool $shared): ?Resolution
     {
-        foreach ($this->candidates($id) as $index) {
-            if (!$this->eligible($index)) {
+        $state = $this->state;
+
+        foreach ($this->candidates($id) as $candidate) {
+            if (!$this->eligible($candidate)) {
                 continue;
             }
-
-            $provider = $this->configuration->providers[$index];
 
             try {
-                $build = $provider->builds[$id];
-                $instance = $build($this);
+                $resolution = $this->provide($id, $candidate, $shared, $shared && isset($state->built[$candidate->key]) ? $state->built[$candidate->key] : $candidate->build($this));
             } catch (Throwable $error) {
-                $this->state->failures[$id][$index] = $this->attempt($provider, Outcome::Failed, error: $error);
+                $state->failures[$id][$candidate->key] = $this->attempt($candidate, Outcome::Failed, error: $error);
 
                 continue;
             }
 
-            if (!$instance instanceof $id) {
-                $this->state->failures[$id][$index] = $this->attempt($provider, Outcome::WrongType, $instance::class);
-
-                continue;
+            if ($resolution instanceof Resolution) {
+                return $resolution;
             }
-
-            $resolution = new Resolution($instance, Source::Provider, $index);
-
-            if ($shared) {
-                $this->state->shared[$id] = $resolution;
-            }
-
-            return $resolution;
         }
 
         return null;
     }
 
+    private function provide(string $id, Candidate $candidate, bool $shared, mixed $instance): ?Resolution
+    {
+        if (!is_object($instance) || !$instance instanceof $id) {
+            $this->state->failures[$id][$candidate->key] = $this->attempt($candidate, Outcome::WrongType, get_debug_type($instance));
+
+            return null;
+        }
+
+        $resolution = new Resolution($instance, Source::Provider, $candidate);
+
+        if ($shared) {
+            $this->state->shared[$id] = $resolution;
+            $this->state->built[$candidate->key] = $instance;
+        }
+
+        return $resolution;
+    }
+
     /**
-     * @return list<int>
+     * @return list<Candidate>
      */
     private function candidates(string $id): array
     {
@@ -261,36 +269,49 @@ final readonly class Discovery implements ContainerInterface
     }
 
     /**
-     * @return list<int>
+     * @return list<Candidate>
+     */
+    private function collect(string $id): array
+    {
+        $candidates = [];
+
+        foreach ($this->configuration->providers as $index => $provider) {
+            if (isset($provider->builds[$id])) {
+                $candidates[] = new Candidate($provider->package, $provider->constraint, $provider->builds[$id], "{$index} {$id}", $provider->testing);
+            }
+        }
+
+        return [...$candidates, ...Candidate::registered($this->configuration->builds, $id)];
+    }
+
+    /**
+     * @return list<Candidate>
      */
     private function rank(string $id): array
     {
+        $candidates = $this->collect($id);
         $ranks = [];
 
-        foreach ($this->configuration->providers as $index => $provider) {
-            if (!isset($provider->builds[$id]) || ($provider->testing && !$this->configuration->testing)) {
-                continue;
+        foreach ($candidates as $index => $candidate) {
+            if (!$candidate->testing || $this->configuration->testing) {
+                $preference = array_search($candidate->package, $this->configuration->preferred, true);
+                $ranks[$index] = [$candidate->testing ? 0 : 1, false === $preference ? PHP_INT_MAX : $preference];
             }
-
-            $preference = array_search($provider->package, $this->configuration->preferred, true);
-            $ranks[$index] = [$provider->testing ? 0 : 1, false === $preference ? PHP_INT_MAX : $preference];
         }
 
         asort($ranks);
 
-        return array_keys($ranks);
+        return array_map(static fn(int $index): Candidate => $candidates[$index], array_keys($ranks));
     }
 
-    private function eligible(int $index): bool
+    private function eligible(Candidate $candidate): bool
     {
-        $provider = $this->configuration->providers[$index];
-
-        return $this->state->eligible[$index] ??= Packages::satisfies($provider->package, $provider->constraint);
+        return $this->state->eligible["{$candidate->package} {$candidate->constraint}"] ??= $candidate->satisfied();
     }
 
-    private function attempt(Provider $provider, Outcome $outcome, ?string $class = null, ?Throwable $error = null): Attempt
+    private function attempt(Candidate $candidate, Outcome $outcome, ?string $class = null, ?Throwable $error = null): Attempt
     {
-        return new Attempt(Source::Provider, $outcome, $provider->package, $provider->constraint, Packages::version($provider->package), $class, $error);
+        return new Attempt(Source::Provider, $outcome, $candidate->package, $candidate->constraint, Packages::version($candidate->package), $class, $error);
     }
 
     private function explanation(string $id, ?Resolution $resolution): Explanation
@@ -309,24 +330,28 @@ final readonly class Discovery implements ContainerInterface
             $attempts[] = $this->state->failures[$id]['container'] ?? new Attempt(Source::Container, Outcome::Missing);
         }
 
-        foreach ($this->candidates($id) as $index) {
-            $provider = $this->configuration->providers[$index];
-
-            if ($index === $resolution?->provider) {
-                $attempts[] = $this->attempt($provider, Outcome::Selected, $resolution->instance::class);
+        foreach ($this->candidates($id) as $candidate) {
+            if ($candidate === $resolution?->candidate) {
+                $attempts[] = $this->attempt($candidate, Outcome::Selected, $resolution->instance::class);
 
                 return new Explanation($id, $attempts);
             }
 
-            $attempts[] = $this->state->failures[$id][$index]
-                ?? $this->attempt($provider, null === Packages::version($provider->package) ? Outcome::NotInstalled : Outcome::Unsatisfied);
+            $attempts[] = $this->state->failures[$id][$candidate->key]
+                ?? $this->attempt($candidate, null === Packages::version($candidate->package) ? Outcome::NotInstalled : Outcome::Unsatisfied);
         }
 
         if (!$this->configuration->testing) {
-            foreach ($this->configuration->providers as $provider) {
-                if ($provider->testing && isset($provider->builds[$id])) {
-                    $attempts[] = new Attempt(Source::Provider, Outcome::TestingOnly, $provider->package, $provider->constraint);
+            foreach ($this->collect($id) as $candidate) {
+                if ($candidate->testing) {
+                    $attempts[] = new Attempt(Source::Provider, Outcome::TestingOnly, $candidate->package, $candidate->constraint);
                 }
+            }
+        }
+
+        foreach (Candidate::hinted($this->configuration->hints, $id) as $hint) {
+            if ($this->eligible($hint)) {
+                $attempts[] = $this->attempt($hint, Outcome::NeedsConfiguration);
             }
         }
 
@@ -337,9 +362,9 @@ final readonly class Discovery implements ContainerInterface
     {
         $packages = [];
 
-        foreach ($this->candidates($id) as $index) {
-            if (!$this->configuration->providers[$index]->testing) {
-                $packages[] = $this->configuration->providers[$index]->package;
+        foreach ($this->candidates($id) as $candidate) {
+            if (!$candidate->testing) {
+                $packages[] = $candidate->package;
             }
         }
 

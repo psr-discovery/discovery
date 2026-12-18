@@ -11,6 +11,6 @@ final readonly class Resolution
     public function __construct(
         public object $instance,
         public Source $source,
-        public ?int $provider = null,
+        public ?Candidate $candidate = null,
     ) {}
 }

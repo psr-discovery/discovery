@@ -37,6 +37,7 @@ final readonly class Attempt implements Stringable
             Outcome::Failed => 'failed to build: ' . ($this->error?->getMessage() ?? ''),
             Outcome::WrongType => (Source::Provider === $this->source ? 'built' : 'returned') . " {$this->class}, which does not implement it",
             Outcome::TestingOnly => 'used only while testing is on',
+            Outcome::NeedsConfiguration => "{$this->installed} is installed, but needs configuration",
         };
 
         return "{$label}: {$description}";

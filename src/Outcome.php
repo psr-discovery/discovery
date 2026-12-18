@@ -13,4 +13,5 @@ enum Outcome
     case Failed;
     case WrongType;
     case TestingOnly;
+    case NeedsConfiguration;
 }

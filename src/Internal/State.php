@@ -17,12 +17,15 @@ final class State
     /** @var array<string, Resolution> */
     public array $shared = [];
 
-    /** @var array<string, list<int>> */
+    /** @var array<string, object> */
+    public array $built = [];
+
+    /** @var array<string, list<Candidate>> */
     public array $candidates = [];
 
-    /** @var array<int, bool> */
+    /** @var array<string, bool> */
     public array $eligible = [];
 
-    /** @var array<string, array<int|string, Attempt>> */
+    /** @var array<string, array<string, Attempt>> */
     public array $failures = [];
 }

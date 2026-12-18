@@ -44,13 +44,13 @@ Every lookup tries three sources in order and stops at the first that answers:
 
 1. **Bindings** set with `Discover::fake()` or `Discovery::withBinding()`.
 2. **The host container.** Once an application attaches its PSR-11 container with `Discover::attach()`, every interface it has an entry for comes from there. Discovery never keeps what the container returns, so request scopes and worker resets behave as the container intends.
-3. **Providers.** A `Provider` is one package with a version range (`$package`, `$constraint`) and the interfaces it can build (`$builds`, each a closure that receives the engine). The first provider whose package is installed in a version the range allows builds the instance.
+3. **Providers.** A `Provider` is one package with a version range (`$package`, `$constraint`) and the interfaces it can build (`$builds`, each a closure that receives the engine). The first provider whose package is installed in a version the range allows builds the instance. Discovery ships providers for the implementations it knows, and tries the providers you register before them.
 
 When a source calls back into discovery for the interface it is resolving, the call continues with the next source. A container whose own factory calls `Discover::httpClient()` gets a built client and not an infinite loop, and a binding can decorate what the providers build.
 
 ### Shared and fresh instances
 
-`Discover::get()` and `Discovery::get()` keep what a provider or a binding closure built and return it again. `Discover::make()` and `Discovery::make()` build a new instance on every call. `Discover::has()` reports whether a lookup would find something, without building anything.
+`Discover::get()` and `Discovery::get()` keep what a provider or a binding closure built and return it again. A builder that serves several interfaces, such as Guzzle's `HttpFactory` for all six PSR-17 factories, builds one instance for all of them. `Discover::make()` and `Discovery::make()` build a new instance on every call. `Discover::has()` reports whether a lookup would find something, without building anything.
 
 ### Typed shortcuts
 
@@ -98,7 +98,7 @@ Psr\Http\Client\ClientInterface: GuzzleHttp\Client from guzzlehttp/guzzle 7.10.0
   - guzzlehttp/guzzle ^7.0: selected, 7.10.0 installed
 ```
 
-`Explanation::$id` is the interface and `Explanation::$attempts` the list of `Attempt` values, in the order they were tried. `$found`, `$selected`, `$source`, `$package` and `$class` describe the attempt that answered, and are `null` (or `false`) when nothing did. Each `Attempt` has a `Source` (`Source::Binding`, `Source::Container` or `Source::Provider`), its `$outcome` (an `Outcome`), and where they apply the provider's `$package` and `$constraint`, the `$installed` version, the `$class` that was returned and the `$error` a builder threw. The outcomes are `Outcome::Selected`, `Outcome::Missing` (the container has no entry), `Outcome::NotInstalled`, `Outcome::Unsatisfied` (installed in a version outside the range), `Outcome::Failed` (the builder threw), `Outcome::WrongType` and `Outcome::TestingOnly`.
+`Explanation::$id` is the interface and `Explanation::$attempts` the list of `Attempt` values, in the order they were tried. `$found`, `$selected`, `$source`, `$package` and `$class` describe the attempt that answered, and are `null` (or `false`) when nothing did. Each `Attempt` has a `Source` (`Source::Binding`, `Source::Container` or `Source::Provider`), its `$outcome` (an `Outcome`), and where they apply the provider's `$package` and `$constraint`, the `$installed` version, the `$class` that was returned and the `$error` a builder threw. The outcomes are `Outcome::Selected`, `Outcome::Missing` (the container has no entry), `Outcome::NotInstalled`, `Outcome::Unsatisfied` (installed in a version outside the range), `Outcome::Failed` (the builder threw), `Outcome::WrongType`, `Outcome::TestingOnly` and `Outcome::NeedsConfiguration` (an installed package that only the application can configure, such as Tempest's HTTP client).
 
 ## Testing
 
@@ -113,7 +113,7 @@ Providers whose `$testing` flag is set (`testing: true`) build fakes and mocks. 
 
 ## Errors
 
-- `NotDiscovered` is thrown by `get()`, `make()` and the shortcuts when no source answers. Its message names the interface, any installed package that was outside its range or failed to build, and the `composer require` that fixes it. `NotDiscovered::$explanation` holds the full `Explanation`, `NotDiscovered::$packages` the packages that would provide the interface, and `getPrevious()` the first exception a builder threw. It implements PSR-11's `NotFoundExceptionInterface`.
+- `NotDiscovered` is thrown by `get()`, `make()` and the shortcuts when no source answers. Its message names the interface, any installed package that was outside its range, failed to build or needs configuration, and the `composer require` that fixes it. `NotDiscovered::$explanation` holds the full `Explanation`, `NotDiscovered::$packages` the packages that would provide the interface, and `getPrevious()` the first exception a builder threw. It implements PSR-11's `NotFoundExceptionInterface`.
 - `InvalidBinding` is thrown when a binding is not an instance of its interface, or a binding closure returns something that is not. `InvalidBinding::$id` names the interface and `InvalidBinding::$type` what was given. It implements PSR-11's `ContainerExceptionInterface`.
 - An exception thrown by the host container is not caught: the application said it has the service, so a failure to build it is the application's to see.
 
