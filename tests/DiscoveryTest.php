@@ -30,7 +30,7 @@ function french(): Provider
     return new Provider('fixture/french', '^1.0', [Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()]);
 }
 
-function fake(): Provider
+function fakeProvider(): Provider
 {
     return new Provider('fixture/fake', '^1.0', [Greeter::class => static fn(): FakeGreeter => new FakeGreeter()], testing: true);
 }
@@ -120,7 +120,7 @@ describe('providers', function (): void {
 
     it('ignores testing providers until testing is switched on, then tries them first', function (): void {
         Packages::install(['fixture/english' => '1.0.0', 'fixture/fake' => '1.0.0']);
-        $discovery = new Discovery(english(), fake());
+        $discovery = new Discovery(english(), fakeProvider());
 
         expect($discovery->get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class)
             ->and($discovery->withTesting()->get(Greeter::class))->toBeInstanceOf(FakeGreeter::class)
@@ -130,7 +130,7 @@ describe('providers', function (): void {
     it('lets a preference reorder testing providers without moving them behind the others', function (): void {
         Packages::install(['fixture/english' => '1.0.0', 'fixture/fake' => '1.0.0', 'fixture/mock' => '1.0.0']);
         $mock = new Provider('fixture/mock', '^1.0', [Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()], testing: true);
-        $discovery = new Discovery(english(), fake(), $mock)->withTesting()->withPreferred('fixture/english', 'fixture/mock');
+        $discovery = new Discovery(english(), fakeProvider(), $mock)->withTesting()->withPreferred('fixture/english', 'fixture/mock');
 
         expect($discovery->get(Greeter::class))->toBeInstanceOf(FrenchGreeter::class);
     });
@@ -138,7 +138,7 @@ describe('providers', function (): void {
 
 describe('failure', function (): void {
     it('throws NotDiscovered naming the interface and what to install', function (): void {
-        $discovery = new Discovery(english(), french(), fake());
+        $discovery = new Discovery(english(), french(), fakeProvider());
 
         expect(fn() => $discovery->get(Greeter::class))->toThrow(
             NotDiscovered::class,
@@ -372,7 +372,7 @@ describe('explain', function (): void {
     });
 
     it('lists testing providers as testing only while testing is off', function (): void {
-        $explanation = new Discovery(english(), fake())->explain(Greeter::class);
+        $explanation = new Discovery(english(), fakeProvider())->explain(Greeter::class);
 
         expect($explanation->found)->toBeFalse()
             ->and($explanation->source)->toBeNull()
@@ -411,7 +411,7 @@ describe('explain', function (): void {
             new Provider('fixture/broken', '^1.0', [Greeter::class => static fn(): never => throw new LogicException('Constructor changed.')]),
             new Provider('fixture/wrong', '^1.0', [Greeter::class => static fn(): stdClass => new stdClass()]),
             french(),
-            fake(),
+            fakeProvider(),
         )->withContainer(new HostContainer());
 
         expect((string) $discovery->explain(Greeter::class))->toBe(implode("\n", [

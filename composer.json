@@ -34,5 +34,12 @@
     "psr-4": {
       "PsrDiscovery\\": "src/"
     }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "PsrDiscovery\\Bridge\\Laravel\\DiscoveryServiceProvider"
+      ]
+    }
   }
 }

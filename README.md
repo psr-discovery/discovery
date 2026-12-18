@@ -48,6 +48,27 @@ Every lookup tries three sources in order and stops at the first that answers:
 
 When a source calls back into discovery for the interface it is resolving, the call continues with the next source. A container whose own factory calls `Discover::httpClient()` gets a built client and not an infinite loop, and a binding can decorate what the providers build.
 
+### Frameworks
+
+In a Laravel application (12 or 13, Octane and Acorn included) nothing needs to be done: Laravel's package discovery registers `PsrDiscovery\Bridge\Laravel\DiscoveryServiceProvider`, which attaches the application's container as soon as discovery is installed, even when only a library required it. A library that calls `Discover::logger()` gets the log channel the application configured and `Discover::simpleCache()` its default cache store. Each lookup asks the container Laravel holds at that moment, so Octane's per-request copy of the application is the one that answers. Laravel's PSR-6 pool needs `symfony/cache` and its PSR-7 request needs `symfony/psr-http-message-bridge`; until they are installed, discovery does not ask Laravel for them.
+
+Elsewhere, attach the container yourself. `Host` wraps one when its `has()` cannot be trusted or when the application's services are not bound to the PSR interfaces:
+
+```php
+use PsrDiscovery\Discover;
+use PsrDiscovery\Host;
+use Psr\Cache\CacheItemPoolInterface;
+use Psr\Log\LoggerInterface;
+
+Discover::attach(
+    Host::of(static fn () => $app->getContainer())
+        ->with(LoggerInterface::class, static fn ($container) => $container->get('logger'))
+        ->withCondition(CacheItemPoolInterface::class, static fn ($container) => class_exists(Pool::class)),
+);
+```
+
+`Host::of()` takes a container, or a closure that returns the current one and is called on every lookup. `Host::with()` answers an interface from a closure that receives the container, and `Host::withCondition()` claims an interface the container has only while the closure returns `true`. Each `with` method returns a new `Host`.
+
 ### Shared and fresh instances
 
 `Discover::get()` and `Discovery::get()` keep what a provider or a binding closure built and return it again. A builder that serves several interfaces, such as Guzzle's `HttpFactory` for all six PSR-17 factories, builds one instance for all of them. `Discover::make()` and `Discovery::make()` build a new instance on every call. `Discover::has()` reports whether a lookup would find something, without building anything.
