@@ -58,6 +58,8 @@ In a Tempest application (3.10 or later), Tempest discovers `PsrDiscovery\Bridge
 
 In a Yii 3 application, Yii's config plugin (`yiisoft/config` 1.1 or later) adds `PsrDiscovery\Bridge\Yii\DiscoveryBootstrap::attach()` to the `bootstrap-web` and `bootstrap-console` groups, so the runner attaches the application's container as soon as it has built it, even when only a library required discovery. Yii's container reports exactly what the application defined, so discovery takes those services from it and builds the rest.
 
+In a CakePHP 5 application, install [`psr-discovery/cakephp`](https://github.com/psr-discovery/cakephp) and run `bin/cake plugin load PsrDiscovery/CakePHP`. The plugin attaches the application's container and also gives the configured loggers and the default cache.
+
 Elsewhere, attach the container yourself. `Host` wraps one when its `has()` cannot be trusted or when the application's services are not bound to the PSR interfaces:
 
 ```php
