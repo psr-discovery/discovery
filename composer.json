@@ -34,10 +34,5 @@
     "psr-4": {
       "PsrDiscovery\\": "src/"
     }
-  },
-  "extra": {
-    "branch-alias": {
-      "dev-main": "2.0.x-dev"
-    }
   }
 }
