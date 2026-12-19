@@ -10,7 +10,7 @@ Resolve PSR implementations for libraries and SDKs: the application's own servic
 composer require psr-discovery/discovery
 ```
 
-It needs PHP 8.5 or newer. At runtime it requires only `psr/container` and `composer/semver`; the PSR interfaces it resolves are yours to install.
+It needs PHP 8.5 or newer. At runtime it requires only `psr/container` (1.1 or 2) and `composer/semver`; the PSR interfaces it resolves are yours to install.
 
 ## Quickstart
 
