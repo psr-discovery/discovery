@@ -185,3 +185,26 @@ Providers whose `$testing` flag is set (`testing: true`) build fakes and mocks. 
 - [CHANGELOG](https://github.com/psr-discovery/psr-discovery/blob/2.x/CHANGELOG.md)
 - [Contributing](https://github.com/psr-discovery/psr-discovery/blob/2.x/CONTRIBUTING.md)
 - [Version 1](https://github.com/psr-discovery/discovery/tree/1.x), which receives fixes and registry updates through 2027-12-31
+
+### Coming from php-http/discovery
+
+`php-http/discovery` finds the PSR-18 client and the PSR-17 factories an application has installed. This package does that too, covers PSR-3, PSR-6, PSR-11, PSR-14, PSR-16 and PSR-20 as well, and asks the application's container before it builds anything. The two install side by side, so a library can move one call at a time.
+
+| `php-http/discovery` | Here |
+|---|---|
+| `Psr18ClientDiscovery::find()` | `Discover::httpClient()` |
+| `Psr17FactoryDiscovery::findRequestFactory()` and its five siblings | `Discover::httpRequestFactory()`, `httpResponseFactory()`, `httpServerRequestFactory()`, `httpStreamFactory()`, `httpUploadedFileFactory()` and `httpUriFactory()` |
+| `new Psr18Client()`, `new Psr17Factory()` | `new PsrDiscovery\Http\Client()` from [`psr-discovery/http`](https://github.com/psr-discovery/http) |
+| A class pinned in `extra.discovery` of `composer.json` | The service the application has in its container, or `Discover::prefer('guzzlehttp/guzzle')`, which takes package names |
+| `ClassDiscovery::prependStrategy(MockClientStrategy::class)` | `Discover::fake()`, or `PSR_DISCOVERY_TESTING=1` with a mock package installed |
+| `NotFoundException` | `NotDiscovered`, or `null` from `Discover::find()` |
+
+What works differently:
+
+- The application answers first. In Laravel, Symfony, Tempest, Yii, CakePHP and Drupal a library gets the client and the factories the application configured, and installed packages are the fallback.
+- Packages are matched by name and version range. A release outside the range that was tested is skipped and named in the error, where a class that merely exists would have been built.
+- There is no Composer plugin. Nothing is installed for you, `composer.json` is never edited and there is no `allow-plugins` entry to set. A missing implementation is a `NotDiscovered` at the first call that names the `composer require`, and `vendor/bin/psr-discovery explain` shows the same before anything runs.
+- Only PSR interfaces are discovered. `HttpClientDiscovery`, `HttpAsyncClientDiscovery` and the HTTPlug message factories have no counterpart.
+- PHP 8.5 is the minimum.
+
+A library that requires `psr/http-client-implementation` and `psr/http-factory-implementation` can keep both. `php-http/discovery` provides them itself, so they only start to mean something once it is gone: Composer then refuses to install the library into an application that has no implementation, and lists packages that provide one. Without them the library installs anywhere and `NotDiscovered` says what is missing at the first call.
