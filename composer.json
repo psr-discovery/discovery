@@ -40,7 +40,8 @@
   "extra": {
     "config-plugin": {
       "bootstrap-console": "yii.php",
-      "bootstrap-web": "yii.php"
+      "bootstrap-web": "yii.php",
+      "params-console": "yii-console.php"
     },
     "config-plugin-options": {
       "source-directory": "config"

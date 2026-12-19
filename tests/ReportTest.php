@@ -281,6 +281,8 @@ describe('cli', function (): void {
         [['laravel/framework'], 'Laravel is installed: php artisan psr-discovery:explain shows what the application gets.'],
         [['guzzlehttp/guzzle', 'symfony/framework-bundle'], 'Symfony is installed: bin/console psr-discovery:explain shows what the application gets.'],
         [['symfony/framework-bundle', 'laravel/framework'], 'Laravel is installed: php artisan psr-discovery:explain shows what the application gets.'],
+        [['yiisoft/yii-console', 'yiisoft/di'], 'Yii is installed: ./yii psr-discovery:explain shows what the application gets.'],
+        [['yiisoft/yii-console', 'symfony/framework-bundle'], 'Symfony is installed: bin/console psr-discovery:explain shows what the application gets.'],
     ]);
 });
 

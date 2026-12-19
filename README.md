@@ -56,7 +56,7 @@ In a Symfony application (6.4, 7.4 or 8), Symfony Flex 2.2 or later registers `P
 
 In a Tempest application (3.10 or later), Tempest discovers `PsrDiscovery\Bridge\Tempest\DiscoveryHandler`, because the package opts in with `extra.tempest.can-discover`, and its `attach()` runs once the kernel has booted. Tempest's container reports only the services that were registered with it, so the bridge also asks Tempest's initializers whether they build an interface. The logger comes from `tempest/log`, the clock is Tempest's clock as a PSR-20 clock, and the PSR-6 pool is the one behind the default cache, unless `CACHE_ENABLED` turns caching off. Each lookup asks the container Tempest holds at that moment.
 
-In a Yii 3 application, Yii's config plugin (`yiisoft/config` 1.1 or later) adds `PsrDiscovery\Bridge\Yii\DiscoveryBootstrap::attach()` to the `bootstrap-web` and `bootstrap-console` groups, so the runner attaches the application's container as soon as it has built it, even when only a library required discovery. Yii's container reports exactly what the application defined, so discovery takes those services from it and builds the rest.
+In a Yii 3 application, Yii's config plugin (`yiisoft/config` 1.1 or later) adds `PsrDiscovery\Bridge\Yii\DiscoveryBootstrap::attach()` to the `bootstrap-web` and `bootstrap-console` groups, so the runner attaches the application's container as soon as it has built it, even when only a library required discovery. Yii's container reports exactly what the application defined, so discovery takes those services from it and builds the rest. The plugin also adds `psr-discovery:explain` to the commands of `yiisoft/yii-console` (2.3 or later), through the `params-console` group.
 
 In a CakePHP 5 application, install [`psr-discovery/cakephp`](https://github.com/psr-discovery/cakephp) and run `bin/cake plugin load PsrDiscovery/CakePHP`. The plugin attaches the application's container and also gives the configured loggers and the default cache.
 
@@ -150,7 +150,7 @@ logger                    not discovered: bind an instance or attach a container
 simpleCache               not discovered: composer require cache/array-adapter
 ```
 
-There is one line for each shortcut of `Discover`: the class it returns and where that comes from (a package and its version, `the container` or `a binding`). When nothing is discovered, the line says why an installed package did not answer (it failed to build, is outside the supported range or needs configuration), and otherwise what to install. `vendor/bin/psr-discovery` runs outside your application, so it shows what the installed packages provide, and names the command to run instead when it finds a framework that has one. In a Laravel application run `php artisan psr-discovery:explain`, and in a Symfony application with `symfony/console` run `bin/console psr-discovery:explain`: both run inside the booted application and show what its container gives.
+There is one line for each shortcut of `Discover`: the class it returns and where that comes from (a package and its version, `the container` or `a binding`). When nothing is discovered, the line says why an installed package did not answer (it failed to build, is outside the supported range or needs configuration), and otherwise what to install. `vendor/bin/psr-discovery` runs outside your application, so it shows what the installed packages provide, and names the command to run instead when it finds a framework that has one. In a Laravel application run `php artisan psr-discovery:explain`, in a Symfony application with `symfony/console` run `bin/console psr-discovery:explain`, and in a Yii 3 application with `yiisoft/yii-console` run `./yii psr-discovery:explain`: they run inside the booted application and show what its container gives.
 
 Elsewhere, let `vendor/bin/psr-discovery` boot the application first. Name the PHP file that boots it with `--bootstrap`, or once in the `composer.json` of the application:
 
@@ -166,7 +166,7 @@ Elsewhere, let `vendor/bin/psr-discovery` boot the application first. Name the P
 
 The file is loaded after the autoloader, and the command then explains `Discover` as the file left it: with the container it attached, the packages it preferred and the providers it registered. The command attaches nothing itself. When the file returns a container that nothing attached, as the `config/container.php` of a Mezzio application does until it calls `Discover::attach($container)`, the command says so, because the libraries of the application would not get that container either. When the file returns a `Discovery`, that engine is explained instead. `--bootstrap` wins over the manifest and `--no-bootstrap` leaves the application alone. A path in the manifest is relative to the manifest, one on the command line to the working directory. What the file prints goes to stderr, and the exit code is 2 when the file does not exist, throws or ends the process.
 
-All three take one shortcut or interface, `-v` and `--json`:
+All of them take one shortcut or interface, `-v` and `--json`:
 
 ```text
 $ php artisan psr-discovery:explain logger -v

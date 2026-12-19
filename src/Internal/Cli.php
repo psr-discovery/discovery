@@ -32,6 +32,7 @@ final class Cli
     private const array CONSOLES = [
         'laravel/framework' => ['Laravel', 'php artisan psr-discovery:explain'],
         'symfony/framework-bundle' => ['Symfony', 'bin/console psr-discovery:explain'],
+        'yiisoft/yii-console' => ['Yii', './yii psr-discovery:explain'],
     ];
 
     /**
