@@ -14,8 +14,9 @@ final class Packages
 
     /**
      * @param array<string, string> $packages
+     * @param array<string, string> $replaced
      */
-    public static function install(array $packages): void
+    public static function install(array $packages, array $replaced = []): void
     {
         self::$original ??= InstalledVersions::getAllRawData()[0];
         $versions = [];
@@ -30,6 +31,10 @@ final class Packages
                 'aliases' => [],
                 'dev_requirement' => false,
             ];
+        }
+
+        foreach ($replaced as $name => $version) {
+            $versions[$name] = ['dev_requirement' => false, 'replaced' => [$version]];
         }
 
         InstalledVersions::reload(['root' => self::$original['root'], 'versions' => $versions]);

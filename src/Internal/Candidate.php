@@ -72,7 +72,7 @@ final readonly class Candidate
             return false;
         }
 
-        $version = InstalledVersions::getVersion($this->package);
+        $version = InstalledVersions::getVersion($this->package) ?? Packages::replacement($this->package);
 
         if (null === $version || str_starts_with($version, 'dev-')) {
             return Packages::satisfies($this->package, $this->constraint);

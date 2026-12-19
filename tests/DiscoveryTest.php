@@ -398,6 +398,22 @@ describe('explain', function (): void {
             ]);
     });
 
+    it('names the version of a package that another package replaces', function (): void {
+        Packages::install(['fixture/french' => '1.0.0'], ['fixture/english' => 'v2.3.1', 'fixture/other' => 'v1.4.0']);
+        $other = new Provider('fixture/other', '^1.0', [Greeter::class => static fn(): FakeGreeter => new FakeGreeter()]);
+        $discovery = new Discovery(english(), $other, french());
+
+        expect($discovery->explain(Greeter::class)->attempts)->toEqual([
+            new Attempt(Source::Provider, Outcome::Unsatisfied, 'fixture/english', '^1.0', 'v2.3.1'),
+            new Attempt(Source::Provider, Outcome::Selected, 'fixture/other', '^1.0', 'v1.4.0', FakeGreeter::class),
+        ])
+            ->and((string) $discovery->explain(Greeter::class))->toBe(implode("\n", [
+                Greeter::class . ': ' . FakeGreeter::class . ' from fixture/other v1.4.0',
+                '  - fixture/english ^1.0: v2.3.1 is installed, outside the supported range',
+                '  - fixture/other ^1.0: selected, v1.4.0 installed',
+            ]));
+    });
+
     it('lists testing providers as testing only while testing is off', function (): void {
         $explanation = new Discovery(english(), fakeProvider())->explain(Greeter::class);
 

@@ -83,6 +83,27 @@ describe('registry', function (): void {
         expect($discovery->get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
     });
 
+    it('compares a replaced package by the version of its replacement', function (string $version): void {
+        Packages::install([], ['fixture/english' => $version]);
+        $discovery = withRegistry(new Discovery(), [Greeter::class => [entry('fixture/english', 'english', constraint: '^9.0')]]);
+
+        expect($discovery->get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
+    })->with(['v1.4.0', '1.4.0', 'V1.4', '1', '1.0.0', '1.99.99.99']);
+
+    it('skips a replaced package whose replacement is outside the bounds', function (string $version): void {
+        Packages::install(['fixture/french' => '1.0.0'], ['fixture/english' => $version]);
+        $discovery = withRegistry(new Discovery(), [Greeter::class => [entry('fixture/english', 'english', constraint: '*'), entry('fixture/french', 'french')]]);
+
+        expect($discovery->get(Greeter::class))->toBeInstanceOf(FrenchGreeter::class);
+    })->with(['v2.0.0', '2', '0.9.9', 'v0.9']);
+
+    it('checks a replacement that is not a plain version against the constraint', function (string $version): void {
+        Packages::install([], ['fixture/english' => $version]);
+        $discovery = withRegistry(new Discovery(), [Greeter::class => [entry('fixture/english', 'english', [])]]);
+
+        expect($discovery->get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
+    })->with(['^1.0', '*', 'v1.0.0-RC1', '1.2.x-dev', '1.0.0 || 1.1.0']);
+
     it('tries the providers it is given before the registry', function (): void {
         Packages::install(['fixture/english' => '1.0.0', 'fixture/french' => '1.0.0']);
         $french = new Provider('fixture/french', '^1.0', [Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()]);
