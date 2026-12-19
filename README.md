@@ -150,6 +150,7 @@ Providers whose `$testing` flag is set (`testing: true`) build fakes and mocks. 
 
 ## Next steps
 
+- [`psr-discovery/http`](https://github.com/psr-discovery/http): one object that is the discovered PSR-18 client and the six PSR-17 factories, for a library that wants a single HTTP dependency
 - [CHANGELOG](https://github.com/psr-discovery/psr-discovery/blob/2.x/CHANGELOG.md)
 - [Contributing](https://github.com/psr-discovery/psr-discovery/blob/2.x/CONTRIBUTING.md)
 - [Version 1](https://github.com/psr-discovery/discovery/tree/1.x), which receives fixes and registry updates through 2027-12-31
