@@ -672,11 +672,11 @@ final class Registry
             ],
             [
                 'package' => 'voku/httpful',
-                'constraint' => '^2.2 || ^3.0',
+                'constraint' => '^2.2 || ^3.0 || ^4.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr18::httpful',
                 'testing' => false,
                 'bounds' => [
-                    ['2.2.0.0-dev', '>=', '4.0.0.0-dev', '<'],
+                    ['2.2.0.0-dev', '>=', '5.0.0.0-dev', '<'],
                 ],
             ],
             [

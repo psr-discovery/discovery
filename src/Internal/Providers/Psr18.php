@@ -71,7 +71,7 @@ final class Psr18
         return new \Http\Client\Socket\Client();
     }
 
-    #[Builds(ClientInterface::class, package: 'voku/httpful', constraint: '^2.2 || ^3.0')]
+    #[Builds(ClientInterface::class, package: 'voku/httpful', constraint: '^2.2 || ^3.0 || ^4.0')]
     public static function httpful(): ClientInterface
     {
         return new \Httpful\Client();
