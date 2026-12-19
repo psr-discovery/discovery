@@ -1,0 +1,8 @@
+{
+    "name": "fixture/empty",
+    "extra": {
+        "psr-discovery": {
+            "bootstrap": ""
+        }
+    }
+}

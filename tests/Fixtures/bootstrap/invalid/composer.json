@@ -1,0 +1,10 @@
+{
+    "name": "fixture/invalid",
+    "extra": {
+        "psr-discovery": {
+            "bootstrap": [
+                "boot/app.php"
+            ]
+        }
+    }
+}

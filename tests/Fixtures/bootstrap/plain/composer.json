@@ -1,0 +1,6 @@
+{
+    "name": "fixture/plain",
+    "extra": {
+        "psr-discovery": "yes"
+    }
+}

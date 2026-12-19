@@ -150,7 +150,21 @@ logger                    not discovered: bind an instance or attach a container
 simpleCache               not discovered: composer require cache/array-adapter
 ```
 
-There is one line for each shortcut of `Discover`: the class it returns and where that comes from (a package and its version, `the container` or `a binding`). When nothing is discovered, the line says why an installed package did not answer (it failed to build, is outside the supported range or needs configuration), and otherwise what to install. `vendor/bin/psr-discovery` runs outside your application, so it shows what the installed packages provide. In a Laravel application run `php artisan psr-discovery:explain`, and in a Symfony application with `symfony/console` run `bin/console psr-discovery:explain`: both run inside the booted application and show what its container gives.
+There is one line for each shortcut of `Discover`: the class it returns and where that comes from (a package and its version, `the container` or `a binding`). When nothing is discovered, the line says why an installed package did not answer (it failed to build, is outside the supported range or needs configuration), and otherwise what to install. `vendor/bin/psr-discovery` runs outside your application, so it shows what the installed packages provide, and names the command to run instead when it finds a framework that has one. In a Laravel application run `php artisan psr-discovery:explain`, and in a Symfony application with `symfony/console` run `bin/console psr-discovery:explain`: both run inside the booted application and show what its container gives.
+
+Elsewhere, let `vendor/bin/psr-discovery` boot the application first. Name the PHP file that boots it with `--bootstrap`, or once in the `composer.json` of the application:
+
+```json
+{
+    "extra": {
+        "psr-discovery": {
+            "bootstrap": "config/container.php"
+        }
+    }
+}
+```
+
+The file is loaded after the autoloader, and the command then explains `Discover` as the file left it: with the container it attached, the packages it preferred and the providers it registered. The command attaches nothing itself. When the file returns a container that nothing attached, as the `config/container.php` of a Mezzio application does until it calls `Discover::attach($container)`, the command says so, because the libraries of the application would not get that container either. When the file returns a `Discovery`, that engine is explained instead. `--bootstrap` wins over the manifest and `--no-bootstrap` leaves the application alone. A path in the manifest is relative to the manifest, one on the command line to the working directory. What the file prints goes to stderr, and the exit code is 2 when the file does not exist, throws or ends the process.
 
 All three take one shortcut or interface, `-v` and `--json`:
 

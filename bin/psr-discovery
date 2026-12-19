@@ -3,7 +3,9 @@
 
 declare(strict_types=1);
 
+use Composer\InstalledVersions;
 use PsrDiscovery\Discover;
+use PsrDiscovery\Internal\Bootstrap;
 use PsrDiscovery\Internal\Cli;
 
 ini_set('display_errors', 'stderr');
@@ -21,8 +23,19 @@ if (!is_string($autoload)) {
 
 require $autoload;
 
-[$code, $output] = Cli::run(Cli::arguments($_SERVER['argv'] ?? null), Discover::discovery());
+register_shutdown_function(static function (): void {
+    $interrupted = Bootstrap::interrupted();
 
+    if (null !== $interrupted) {
+        fwrite(STDERR, $interrupted . PHP_EOL);
+
+        exit(2);
+    }
+});
+
+[$code, $output, $printed] = Cli::run(Cli::arguments($_SERVER['argv'] ?? null), Discover::discovery(...), InstalledVersions::getRootPackage()['install_path']);
+
+fwrite(STDERR, $printed);
 fwrite(2 === $code ? STDERR : STDOUT, $output . PHP_EOL);
 
 exit($code);

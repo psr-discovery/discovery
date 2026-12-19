@@ -2,14 +2,17 @@
 
 declare(strict_types=1);
 
+use Composer\InstalledVersions;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
+use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Discovery;
+use PsrDiscovery\Internal\Bootstrap;
 use PsrDiscovery\Internal\Cli;
 use PsrDiscovery\Internal\Report;
 use PsrDiscovery\Provider;
@@ -45,8 +48,29 @@ function reportApplication(): Discovery
 
 const REPORT_NOTE = "\nEach line is what Discover returns in this process. The instances were built to name them.";
 
+/**
+ * @param list<string> $arguments
+ *
+ * @return array{int, string, string}
+ */
+function reportCli(array $arguments, ?string $root = null): array
+{
+    return Cli::run($arguments, static fn(): Discovery => reportApplication(), $root);
+}
+
+function reportBootstrap(string $name): string
+{
+    return __DIR__ . "/Fixtures/bootstrap/{$name}";
+}
+
+function reportOutside(): string
+{
+    return Cli::outside(InstalledVersions::isInstalled(...));
+}
+
 afterEach(function (): void {
     Packages::restore();
+    Discover::reset();
 });
 
 describe('report', function (): void {
@@ -205,13 +229,13 @@ describe('report', function (): void {
 
 describe('cli', function (): void {
     it('explains every shortcut, or one of them', function (): void {
-        expect(Cli::run(['explain'], reportApplication()))->toBe([0, Cli::OUTSIDE . "\n\n" . Report::of(reportApplication())->text()])
-            ->and(Cli::run(['explain', 'logger'], reportApplication()))->toBe([0, Cli::OUTSIDE . "\n\n" . Report::of(reportApplication(), 'logger')->text()])
-            ->and(Cli::run(['explain', 'httpClient'], reportApplication())[0])->toBe(1);
+        expect(reportCli(['explain']))->toBe([0, reportOutside() . "\n\n" . Report::of(reportApplication())->text(), ''])
+            ->and(reportCli(['explain', 'logger']))->toBe([0, reportOutside() . "\n\n" . Report::of(reportApplication(), 'logger')->text(), ''])
+            ->and(reportCli(['explain', 'httpClient'])[0])->toBe(1);
     });
 
     it('takes the options before or after the name', function (array $arguments, bool $verbose): void {
-        expect(Cli::run($arguments, reportApplication()))->toBe([0, Cli::OUTSIDE . "\n\n" . Report::of(reportApplication(), 'logger')->text($verbose)]);
+        expect(reportCli($arguments))->toBe([0, reportOutside() . "\n\n" . Report::of(reportApplication(), 'logger')->text($verbose), '']);
     })->with([
         [['explain', 'logger', '-v'], true],
         [['explain', '--verbose', 'logger'], true],
@@ -219,7 +243,7 @@ describe('cli', function (): void {
     ]);
 
     it('prints JSON alone', function (): void {
-        expect(Cli::run(['explain', 'logger', '--json'], reportApplication()))->toBe([0, Report::of(reportApplication(), 'logger')->json()]);
+        expect(reportCli(['explain', 'logger', '--json']))->toBe([0, Report::of(reportApplication(), 'logger')->json(), '']);
     });
 
     it('takes its arguments from what PHP was started with', function (mixed $argv, array $arguments): void {
@@ -232,17 +256,162 @@ describe('cli', function (): void {
     ]);
 
     it('prints how it is used', function (array $arguments): void {
-        expect(Cli::run($arguments, reportApplication()))->toBe([0, Cli::USAGE]);
-    })->with([[[]], [['help']], [['--help']], [['-h']], [['explain', '--help']]]);
+        expect(reportCli($arguments))->toBe([0, Cli::USAGE, '']);
+    })->with([[[]], [['help']], [['--help']], [['-h']], [['explain', '--help']], [['explain', '-b', '--help']]]);
 
     it('refuses what it does not know', function (array $arguments, string $message): void {
-        expect(Cli::run($arguments, reportApplication()))->toBe([2, $message . "\n\n" . Cli::USAGE]);
+        expect(reportCli($arguments))->toBe([2, $message . "\n\n" . Cli::USAGE, '']);
     })->with([
         [['frobnicate'], 'There is no command "frobnicate".'],
         [['explain', '--loud'], 'There is no option "--loud".'],
         [['explain', 'logger', 'clock'], 'Name one shortcut or interface, or none.'],
         [['explain', 'mailer'], '"mailer" is not a shortcut, an interface or a class. The shortcuts are cache, clock, container, eventDispatcher, httpClient, httpRequestFactory, httpResponseFactory, httpServerRequestFactory, httpStreamFactory, httpUploadedFileFactory, httpUriFactory, logger and simpleCache.'],
+        [['explain', '--bootstrap'], 'Name the file after --bootstrap.'],
+        [['explain', '--bootstrap='], 'Name the file after --bootstrap.'],
+        [['explain', '-b', '--json'], 'Name the file after --bootstrap.'],
+        [['explain', '--no-bootstrap', '-b', 'app.php'], '--bootstrap and --no-bootstrap exclude each other.'],
     ]);
+
+    it('names the console of the framework that is installed, or how to boot the application', function (array $installed, string $advice): void {
+        expect(Cli::outside(static fn(string $package): bool => in_array($package, $installed, true)))
+            ->toBe("This runs outside your application, so no container is attached: it shows what the installed packages provide.\n" . $advice);
+    })->with([
+        [[], 'Boot the application with --bootstrap=<file> to see what it gets.'],
+        [['guzzlehttp/guzzle'], 'Boot the application with --bootstrap=<file> to see what it gets.'],
+        [['laravel/framework'], 'Laravel is installed: php artisan psr-discovery:explain shows what the application gets.'],
+        [['guzzlehttp/guzzle', 'symfony/framework-bundle'], 'Symfony is installed: bin/console psr-discovery:explain shows what the application gets.'],
+        [['symfony/framework-bundle', 'laravel/framework'], 'Laravel is installed: php artisan psr-discovery:explain shows what the application gets.'],
+    ]);
+});
+
+describe('bootstrap', function (): void {
+    it('boots the application and explains what it attached', function (array $arguments): void {
+        $file = reportBootstrap('attaches.php');
+        $result = Cli::run(['explain', 'logger', ...str_replace('{file}', $file, $arguments)], Discover::discovery(...));
+
+        expect($result)->toBe([0, "Booted with {$file}: a container is attached, so this shows what the application gets.\n\nlogger  Psr\\Log\\NullLogger  the container\n" . REPORT_NOTE, '']);
+    })->with([[['--bootstrap={file}']], [['--bootstrap', '{file}']], [['-b', '{file}']], [['-b', 'ignored.php', '--bootstrap={file}']]]);
+
+    it('takes a path from the working directory, or with a scheme', function (string $named): void {
+        $directory = (string) getcwd();
+        chdir(__DIR__ . '/Fixtures');
+
+        try {
+            $result = Cli::run(['explain', 'logger', '-b', $named], Discover::discovery(...));
+        } finally {
+            chdir($directory);
+        }
+
+        expect($result[0])->toBe(0)
+            ->and($result[1])->toStartWith("Booted with {$named}: a container is attached, so this shows what the application gets.\n\n");
+    })->with(['bootstrap/attaches.php', 'file://' . __DIR__ . '/Fixtures/bootstrap/attaches.php']);
+
+    it('explains the engine the file returns, without asking the facade', function (): void {
+        $file = reportBootstrap('engine.php');
+        $result = Cli::run(['explain', 'logger', '-b', $file], static fn(): never => throw new LogicException('The facade is not asked.'));
+
+        expect($result)->toBe([0, "Booted with {$file}: this explains the engine it returned.\n\nlogger  Psr\\Log\\NullLogger  a binding\n" . REPORT_NOTE, '']);
+    });
+
+    it('says so when nothing is attached afterwards, and what the file returned', function (string $name, string $advice): void {
+        $file = reportBootstrap($name);
+        $result = Cli::run(['explain', 'clock', '-b', $file], static fn(): Discovery => reportEngine());
+
+        expect($result)->toBe([1, "Booted with {$file}, but no container is attached afterwards: this shows what the installed packages provide.\n{$advice}\n\n" . Report::of(reportEngine(), 'clock')->text(), '']);
+    })->with([
+        ['container.php', 'It returned a PsrDiscovery\Tests\Fixtures\HostContainer. Pass that to Discover::attach() where the application builds it.'],
+        ['closure.php', 'It returned a closure, which is not called. Name a file that boots the application.'],
+        ['nothing.php', "Call Discover::attach() with the application's container where it is built."],
+    ]);
+
+    it('takes a container that throws for an attached one', function (): void {
+        $file = reportBootstrap('nothing.php');
+        $container = new class implements ContainerInterface {
+            public function get(string $id): never
+            {
+                throw new RuntimeException('The container is not built.');
+            }
+
+            public function has(string $id): never
+            {
+                throw new RuntimeException('The container is not built.');
+            }
+        };
+        $result = Cli::run(['explain', 'logger', '-b', $file], static fn(): Discovery => reportEngine()->withContainer($container));
+
+        expect($result[1])->toStartWith("Booted with {$file}: a container is attached, so this shows what the application gets.\n\nlogger  failed: RuntimeException: The container is not built.");
+    });
+
+    it('sends what the file prints to the error stream, and closes the buffers it left open', function (): void {
+        $level = ob_get_level();
+        [$code, $output, $errors] = Cli::run(['explain', 'logger', '--json', '-b', reportBootstrap('prints.php')], Discover::discovery(...));
+
+        expect($code)->toBe(0)
+            ->and(array_column(json_decode($output, true), 'class'))->toBe([NullLogger::class])
+            ->and($errors)->toBe("Booting.\nBooted.\n")
+            ->and(ob_get_level())->toBe($level);
+    });
+
+    it('fails with a file that does not exist or that throws', function (): void {
+        $missing = reportBootstrap('missing.php');
+        $throws = reportBootstrap('throws.php');
+
+        expect(Cli::run(['explain', '-b', $missing], Discover::discovery(...)))->toBe([2, "The bootstrap {$missing} does not exist.", ''])
+            ->and(Cli::run(['explain', '-b', $throws], Discover::discovery(...)))->toBe([2, "The bootstrap {$throws} failed with RuntimeException in {$throws}:7: The application does not boot.", "Half a page.\n"]);
+    });
+
+    it('keeps what the file printed when the name is refused', function (): void {
+        [$code, $output, $errors] = Cli::run(['explain', 'mailer', '-b', reportBootstrap('prints.php')], Discover::discovery(...));
+
+        expect($code)->toBe(2)
+            ->and($output)->toStartWith('"mailer" is not a shortcut, an interface or a class.')
+            ->and($errors)->toBe("Booting.\nBooted.\n");
+    });
+
+    it('boots with the file the root manifest names', function (): void {
+        $root = reportBootstrap('configured');
+
+        expect(Bootstrap::configured($root))->toBe('boot/app.php')
+            ->and(Bootstrap::configured($root . '/'))->toBe('boot/app.php')
+            ->and(Cli::run(['explain', 'logger'], Discover::discovery(...), $root))
+            ->toBe([0, "Booted with boot/app.php: a container is attached, so this shows what the application gets.\n\nlogger  Psr\\Log\\NullLogger  the container\n" . REPORT_NOTE, '']);
+    });
+
+    it('lets the option win over the manifest, and leaves the application alone when asked to', function (): void {
+        $root = reportBootstrap('configured');
+        $engine = reportBootstrap('engine.php');
+
+        expect(Cli::run(['explain', 'logger', '-b', $engine], Discover::discovery(...), $root)[1])->toStartWith("Booted with {$engine}: this explains the engine it returned.")
+            ->and(reportCli(['explain', 'logger', '--no-bootstrap'], $root))->toBe([0, reportOutside() . "\n\n" . Report::of(reportApplication(), 'logger')->text(), '']);
+    });
+
+    it('reads no bootstrap from a manifest that names none', function (string $root): void {
+        expect(Bootstrap::configured(reportBootstrap($root)))->toBeNull()
+            ->and(reportCli(['explain', 'logger'], reportBootstrap($root)))->toBe([0, reportOutside() . "\n\n" . Report::of(reportApplication(), 'logger')->text(), '']);
+    })->with(['plain', 'malformed', 'nowhere']);
+
+    it('refuses a manifest whose bootstrap is not a path', function (string $root): void {
+        expect(reportCli(['explain'], reportBootstrap($root)))->toBe([2, 'extra.psr-discovery.bootstrap in composer.json has to name a PHP file.', '']);
+    })->with(['invalid', 'empty']);
+
+    it('gives the file nothing of its own scope', function (): void {
+        expect(Bootstrap::run(reportBootstrap('scope.php'), ''))->toBe([['file'], '', null])
+            ->and(Bootstrap::run('scope.php', reportBootstrap('')))->toBe([['file'], '', null])
+            ->and(Bootstrap::run('scope.php', __DIR__ . '/Fixtures/bootstrap'))->toBe([['file'], '', null]);
+    });
+
+    it('reports a file that ends the process, with what it printed', function (): void {
+        $file = reportBootstrap('interrupts.php');
+        $level = ob_get_level();
+
+        expect(Bootstrap::interrupted())->toBeNull()
+            ->and(Bootstrap::run($file, ''))->toBe([1, '', null])
+            ->and($GLOBALS['psrDiscoveryInterrupted'])->toBe(["Half a page.\nThe bootstrap {$file} ended the process before anything was explained. Name a file that boots the application without running it.", null])
+            ->and(Bootstrap::interrupted())->toBeNull()
+            ->and(ob_get_level())->toBe($level);
+
+        unset($GLOBALS['psrDiscoveryInterrupted']);
+    });
 });
 
 describe('binary', function (): void {
@@ -274,5 +443,24 @@ describe('binary', function (): void {
             ->and(str_starts_with((string) $output, '['))->toBeTrue()
             ->and(array_column(json_decode((string) $output, true), 'shortcut'))->toBe(array_keys(Report::SHORTCUTS))
             ->and($errors)->toContain('A dependency is deprecated.');
+    });
+
+    it('boots the application, and keeps what the bootstrap prints out of the report', function (): void {
+        $process = proc_open([PHP_BINARY, dirname(__DIR__) . '/bin/psr-discovery', 'explain', 'logger', '--json', '--bootstrap=' . reportBootstrap('prints.php')], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        [$output, $errors] = [stream_get_contents($pipes[1]), stream_get_contents($pipes[2])];
+
+        expect(proc_close($process))->toBe(0)
+            ->and(array_column(json_decode((string) $output, true), 'class'))->toBe([NullLogger::class])
+            ->and($errors)->toBe("Booting.\nBooted.\n");
+    });
+
+    it('fails when the bootstrap ends the process, and prints no report', function (): void {
+        $file = reportBootstrap('exits.php');
+        $process = proc_open([PHP_BINARY, dirname(__DIR__) . '/bin/psr-discovery', 'explain', '--json', '-b', $file], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        [$output, $errors] = [stream_get_contents($pipes[1]), stream_get_contents($pipes[2])];
+
+        expect(proc_close($process))->toBe(2)
+            ->and($output)->toBe('')
+            ->and($errors)->toBe("Half a page.\nThe bootstrap {$file} ended the process before anything was explained. Name a file that boots the application without running it.\n");
     });
 });

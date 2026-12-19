@@ -1,0 +1,8 @@
+{
+    "name": "fixture/configured",
+    "extra": {
+        "psr-discovery": {
+            "bootstrap": "boot/app.php"
+        }
+    }
+}
