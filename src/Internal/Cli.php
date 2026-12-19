@@ -35,6 +35,7 @@ final class Cli
         'symfony/framework-bundle' => ['Symfony', 'bin/console psr-discovery:explain'],
         'yiisoft/yii-console' => ['Yii', './yii psr-discovery:explain'],
         'psr-discovery/cakephp' => ['CakePHP', 'bin/cake psr-discovery explain'],
+        'psr-discovery/drupal' => ['Drupal', 'drush psr-discovery:explain, or dr psr-discovery:explain from Drupal 11.4,'],
     ];
 
     /**

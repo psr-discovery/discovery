@@ -284,6 +284,8 @@ describe('cli', function (): void {
         [['yiisoft/yii-console', 'yiisoft/di'], 'Yii is installed: ./yii psr-discovery:explain shows what the application gets.'],
         [['psr-discovery/cakephp', 'cakephp/cakephp'], 'CakePHP is installed: bin/cake psr-discovery explain shows what the application gets.'],
         [['cakephp/cakephp'], 'Boot the application with --bootstrap=<file> to see what it gets.'],
+        [['psr-discovery/drupal', 'drupal/core'], 'Drupal is installed: drush psr-discovery:explain, or dr psr-discovery:explain from Drupal 11.4, shows what the application gets.'],
+        [['drupal/core', 'drush/drush'], 'Boot the application with --bootstrap=<file> to see what it gets.'],
         [['yiisoft/yii-console', 'symfony/framework-bundle'], 'Symfony is installed: bin/console psr-discovery:explain shows what the application gets.'],
     ]);
 });

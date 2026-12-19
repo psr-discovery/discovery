@@ -156,6 +156,7 @@ There is one line for each shortcut of `Discover`: the class it returns and wher
 - Symfony, with `symfony/console`: `bin/console psr-discovery:explain`
 - Yii 3, with `yiisoft/yii-console`: `./yii psr-discovery:explain`
 - CakePHP, with [`psr-discovery/cakephp`](https://github.com/psr-discovery/cakephp): `bin/cake psr-discovery explain`
+- Drupal, with [`psr-discovery/drupal`](https://github.com/psr-discovery/drupal): `drush psr-discovery:explain`, or `dr psr-discovery:explain` from Drupal 11.4
 
 Elsewhere, let `vendor/bin/psr-discovery` boot the application first. Name the PHP file that boots it with `--bootstrap`, or once in the `composer.json` of the application:
 
