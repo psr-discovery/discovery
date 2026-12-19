@@ -14,7 +14,6 @@ use PsrDiscovery\Internal\Builds;
 use PsrDiscovery\Internal\Hint;
 
 #[Hint(ClientInterface::class, package: 'tempest/http-client', constraint: '^1.0 || ^2.0 || ^3.0')]
-#[Hint(ClientInterface::class, package: 'tempest/framework', constraint: '^1.0 || ^2.0 || ^3.0')]
 final class Psr18
 {
     #[Builds(ClientInterface::class, package: 'psr-mock/http-client-implementation', constraint: '^1.0', testing: true)]

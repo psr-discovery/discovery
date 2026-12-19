@@ -23,12 +23,6 @@ final class Psr20
         return new \Symfony\Component\Clock\Clock();
     }
 
-    #[Builds(ClockInterface::class, package: 'symfony/symfony', constraint: '^6.3 || ^7.0 || ^8.0')]
-    public static function symfonyFramework(): ClockInterface
-    {
-        return new \Symfony\Component\Clock\Clock();
-    }
-
     #[Builds(ClockInterface::class, package: 'lcobucci/clock', constraint: '^3.0')]
     public static function lcobucci(): ClockInterface
     {
@@ -103,12 +97,6 @@ final class Psr20
 
     #[Builds(ClockInterface::class, package: 'tempest/clock', constraint: '^1.0 || ^2.0 || ^3.0')]
     public static function tempest(): ClockInterface
-    {
-        return new \Tempest\Clock\PsrClock(new \Tempest\Clock\GenericClock());
-    }
-
-    #[Builds(ClockInterface::class, package: 'tempest/framework', constraint: '^1.0 || ^2.0 || ^3.0')]
-    public static function tempestFramework(): ClockInterface
     {
         return new \Tempest\Clock\PsrClock(new \Tempest\Clock\GenericClock());
     }

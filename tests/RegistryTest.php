@@ -104,6 +104,16 @@ describe('registry', function (): void {
         expect($discovery->get(Greeter::class))->toBeInstanceOf(EnglishGreeter::class);
     })->with(['^1.0', '*', 'v1.0.0-RC1', '1.2.x-dev', '1.0.0 || 1.1.0']);
 
+    it('has no entry for a framework beside the components it replaces', function (): void {
+        $packages = [];
+
+        foreach ([...array_values(Registry::BUILDS), ...array_values(Registry::HINTS)] as $entries) {
+            $packages = [...$packages, ...array_column($entries, 'package')];
+        }
+
+        expect(array_values(array_intersect(['symfony/symfony', 'laravel/framework', 'cakephp/cakephp', 'tempest/framework'], $packages)))->toBe([]);
+    });
+
     it('tries the providers it is given before the registry', function (): void {
         Packages::install(['fixture/english' => '1.0.0', 'fixture/french' => '1.0.0']);
         $french = new Provider('fixture/french', '^1.0', [Greeter::class => static fn(): FrenchGreeter => new FrenchGreeter()]);

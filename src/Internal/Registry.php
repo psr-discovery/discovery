@@ -736,15 +736,6 @@ final class Registry
                 ],
             ],
             [
-                'package' => 'symfony/symfony',
-                'constraint' => '^6.3 || ^7.0 || ^8.0',
-                'build' => 'PsrDiscovery\\Internal\\Providers\\Psr20::symfonyFramework',
-                'testing' => false,
-                'bounds' => [
-                    ['6.3.0.0-dev', '>=', '9.0.0.0-dev', '<'],
-                ],
-            ],
-            [
                 'package' => 'lcobucci/clock',
                 'constraint' => '^3.0',
                 'build' => 'PsrDiscovery\\Internal\\Providers\\Psr20::lcobucci',
@@ -861,15 +852,6 @@ final class Registry
                     ['1.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
-            [
-                'package' => 'tempest/framework',
-                'constraint' => '^1.0 || ^2.0 || ^3.0',
-                'build' => 'PsrDiscovery\\Internal\\Providers\\Psr20::tempestFramework',
-                'testing' => false,
-                'bounds' => [
-                    ['1.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
-                ],
-            ],
         ],
         'Psr\\Log\\LoggerInterface' => [
             [
@@ -973,24 +955,10 @@ final class Registry
     public const array HINTS = [
         'Psr\\Container\\ContainerInterface' => [
             [
-                'package' => 'laravel/framework',
-                'constraint' => '^12.0 || ^13.0',
-                'bounds' => [
-                    ['12.0.0.0-dev', '>=', '14.0.0.0-dev', '<'],
-                ],
-            ],
-            [
                 'package' => 'illuminate/container',
                 'constraint' => '^12.0 || ^13.0',
                 'bounds' => [
                     ['12.0.0.0-dev', '>=', '14.0.0.0-dev', '<'],
-                ],
-            ],
-            [
-                'package' => 'symfony/symfony',
-                'constraint' => '^3.3 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0',
-                'bounds' => [
-                    ['3.3.0.0-dev', '>=', '9.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -1085,13 +1053,6 @@ final class Registry
                 ],
             ],
             [
-                'package' => 'tempest/framework',
-                'constraint' => '^3.4',
-                'bounds' => [
-                    ['3.4.0.0-dev', '>=', '4.0.0.0-dev', '<'],
-                ],
-            ],
-            [
                 'package' => 'tempest/container',
                 'constraint' => '^3.4',
                 'bounds' => [
@@ -1173,13 +1134,6 @@ final class Registry
         ],
         'Psr\\SimpleCache\\CacheInterface' => [
             [
-                'package' => 'laravel/framework',
-                'constraint' => '^12.0 || ^13.0',
-                'bounds' => [
-                    ['12.0.0.0-dev', '>=', '14.0.0.0-dev', '<'],
-                ],
-            ],
-            [
                 'package' => 'illuminate/cache',
                 'constraint' => '^12.0 || ^13.0',
                 'bounds' => [
@@ -1191,20 +1145,6 @@ final class Registry
                 'constraint' => '^3.3 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0',
                 'bounds' => [
                     ['3.3.0.0-dev', '>=', '9.0.0.0-dev', '<'],
-                ],
-            ],
-            [
-                'package' => 'symfony/symfony',
-                'constraint' => '^3.3 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0',
-                'bounds' => [
-                    ['3.3.0.0-dev', '>=', '9.0.0.0-dev', '<'],
-                ],
-            ],
-            [
-                'package' => 'cakephp/cakephp',
-                'constraint' => '^4.0 || ^5.0',
-                'bounds' => [
-                    ['4.0.0.0-dev', '>=', '6.0.0.0-dev', '<'],
                 ],
             ],
             [
@@ -1451,13 +1391,6 @@ final class Registry
                     ['1.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
             ],
-            [
-                'package' => 'tempest/framework',
-                'constraint' => '^1.0 || ^2.0 || ^3.0',
-                'bounds' => [
-                    ['1.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
-                ],
-            ],
         ],
         'Psr\\Clock\\ClockInterface' => [
             [
@@ -1547,13 +1480,6 @@ final class Registry
                 ],
             ],
             [
-                'package' => 'tempest/framework',
-                'constraint' => '^1.0 || ^2.0 || ^3.0',
-                'bounds' => [
-                    ['1.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
-                ],
-            ],
-            [
                 'package' => 'drupal/core',
                 'constraint' => '^11.0 || ^12.0',
                 'bounds' => [
@@ -1610,13 +1536,6 @@ final class Registry
                 'constraint' => '^3.1 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0',
                 'bounds' => [
                     ['3.1.0.0-dev', '>=', '9.0.0.0-dev', '<'],
-                ],
-            ],
-            [
-                'package' => 'symfony/symfony',
-                'constraint' => '^3.1.4 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0',
-                'bounds' => [
-                    ['3.1.4.0-dev', '>=', '9.0.0.0-dev', '<'],
                 ],
             ],
             [

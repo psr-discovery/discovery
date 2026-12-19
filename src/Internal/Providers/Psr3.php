@@ -19,7 +19,6 @@ use PsrDiscovery\Internal\Hint;
 #[Hint(LoggerInterface::class, package: 'illuminate/log', constraint: '^12.0 || ^13.0')]
 #[Hint(LoggerInterface::class, package: 'cakephp/log', constraint: '^4.0 || ^5.0')]
 #[Hint(LoggerInterface::class, package: 'tempest/log', constraint: '^1.0 || ^2.0 || ^3.0')]
-#[Hint(LoggerInterface::class, package: 'tempest/framework', constraint: '^1.0 || ^2.0 || ^3.0')]
 #[Hint(LoggerInterface::class, package: 'drupal/core', constraint: '^11.0 || ^12.0')]
 #[Hint(LoggerInterface::class, package: 'codeigniter4/framework', constraint: '^4.0')]
 #[Hint(LoggerInterface::class, package: 'typo3/cms-core', constraint: '^12.0 || ^13.0 || ^14.0')]

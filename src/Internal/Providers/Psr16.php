@@ -7,11 +7,8 @@ namespace PsrDiscovery\Internal\Providers;
 use Psr\SimpleCache\CacheInterface;
 use PsrDiscovery\Internal\Hint;
 
-#[Hint(CacheInterface::class, package: 'laravel/framework', constraint: '^12.0 || ^13.0')]
 #[Hint(CacheInterface::class, package: 'illuminate/cache', constraint: '^12.0 || ^13.0')]
 #[Hint(CacheInterface::class, package: 'symfony/cache', constraint: '^3.3 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0')]
-#[Hint(CacheInterface::class, package: 'symfony/symfony', constraint: '^3.3 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0')]
-#[Hint(CacheInterface::class, package: 'cakephp/cakephp', constraint: '^4.0 || ^5.0')]
 #[Hint(CacheInterface::class, package: 'cakephp/cache', constraint: '^4.0 || ^5.0')]
 #[Hint(CacheInterface::class, package: 'laminas/laminas-cache', constraint: '^3.0 || ^4.0')]
 #[Hint(CacheInterface::class, package: 'neos/cache', constraint: '^7.0 || ^8.0 || ^9.0')]

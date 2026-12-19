@@ -11,7 +11,6 @@ use PsrDiscovery\Internal\Hint;
 use RuntimeException;
 
 #[Hint(CacheItemPoolInterface::class, package: 'symfony/cache', constraint: '^3.1 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0')]
-#[Hint(CacheItemPoolInterface::class, package: 'symfony/symfony', constraint: '^3.1.4 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0')]
 #[Hint(CacheItemPoolInterface::class, package: 'laminas/laminas-cache', constraint: '^3.0 || ^4.0')]
 #[Hint(CacheItemPoolInterface::class, package: 'cache/filesystem-adapter', constraint: '^1.0 || ^2.0 || ^3.0')]
 #[Hint(CacheItemPoolInterface::class, package: 'cache/redis-adapter', constraint: '^1.0 || ^2.0 || ^3.0')]
