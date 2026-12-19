@@ -46,10 +46,13 @@ final class PsrDiscoveryBundle extends AbstractBundle implements CompilerPassInt
     #[Override]
     public function boot(): void
     {
-        $locator = $this->container?->get(self::LOCATOR);
+        $container = $this->container;
+        $locator = $container?->get(self::LOCATOR);
 
-        if ($locator instanceof ContainerInterface) {
-            $this->host = Host::of($locator)->withCondition(ClientInterface::class, static fn(ContainerInterface $container): bool => $container->has(ClientInterface::class) && ($container->has(ResponseFactoryInterface::class) && $container->has(StreamFactoryInterface::class) || class_exists('Http\\Discovery\\Psr17Factory') || class_exists('Nyholm\\Psr7\\Factory\\Psr17Factory')));
+        if ($container instanceof ContainerInterface && $locator instanceof ContainerInterface) {
+            $this->host = Host::of($locator)
+                ->with(ContainerInterface::class, static fn(ContainerInterface $locator): mixed => $locator->has(ContainerInterface::class) ? $locator->get(ContainerInterface::class) : $container)
+                ->withCondition(ClientInterface::class, static fn(ContainerInterface $container): bool => $container->has(ClientInterface::class) && ($container->has(ResponseFactoryInterface::class) && $container->has(StreamFactoryInterface::class) || class_exists('Http\\Discovery\\Psr17Factory') || class_exists('Nyholm\\Psr7\\Factory\\Psr17Factory')));
             Discover::attach($this->host);
         }
     }

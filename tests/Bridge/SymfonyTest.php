@@ -6,6 +6,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
+use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -71,6 +72,23 @@ it('gives the services the application configured', function (string $interface,
     'PSR-20' => [ClockInterface::class, 'clock'],
 ]);
 
+it('gives the container of the kernel as the PSR-11 container', function (): void {
+    $kernel = bootSymfony();
+
+    expect(Discover::get(ContainerInterface::class))->toBe($kernel->getContainer())
+        ->and(Discover::explain(ContainerInterface::class)->source)->toBe(Source::Container);
+});
+
+it('prefers the container the application registers for the PSR-11 interface', function (): void {
+    $kernel = bootSymfony(static function (ContainerBuilder $container): void {
+        $container->register('app.container', HostContainer::class);
+        $container->setAlias(ContainerInterface::class, 'app.container');
+    });
+
+    expect(Discover::get(ContainerInterface::class))->toBe(symfonyService($kernel, 'app.container'))
+        ->not->toBe($kernel->getContainer());
+});
+
 it('gives a PSR-16 cache the application aliased', function (): void {
     $kernel = bootSymfony(static function (ContainerBuilder $container): void {
         $container->register('app.psr16', Psr16Cache::class)->setArguments([new Reference('cache.app')]);
@@ -111,7 +129,8 @@ it('detaches the container when the kernel shuts down', function (): void {
     $kernel = bootSymfony();
     $kernel->shutdown();
 
-    expect(Discover::find(LoggerInterface::class))->toBeNull();
+    expect(Discover::find(LoggerInterface::class))->toBeNull()
+        ->and(Discover::find(ContainerInterface::class))->toBeNull();
 });
 
 it('leaves a container attached after it alone when the kernel shuts down', function (): void {
@@ -129,5 +148,6 @@ it('follows the container of a rebooted kernel', function (): void {
     $kernel->reboot(null);
 
     expect(Discover::get(LoggerInterface::class))->toBe(symfonyService($kernel, 'logger'))
-        ->not->toBe($before);
+        ->not->toBe($before)
+        ->and(Discover::get(ContainerInterface::class))->toBe($kernel->getContainer());
 });
