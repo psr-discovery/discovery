@@ -124,7 +124,7 @@ final readonly class Report
     private static function row(Discovery $discovery, ?string $shortcut, string $id): array
     {
         $row = ['shortcut' => $shortcut, 'interface' => $id, 'class' => null, 'origin' => null, 'advice' => null, 'error' => null, 'attempts' => []];
-        $packages = [];
+        $suggestion = null;
 
         try {
             $explanation = $discovery->explain($id);
@@ -134,7 +134,7 @@ final readonly class Report
             }
         } catch (NotDiscovered $exception) {
             $explanation = $exception->explanation;
-            $packages = $exception->packages;
+            $suggestion = $exception->suggestion;
         } catch (Throwable $error) {
             $row['error'] = $error::class . ': ' . $error->getMessage();
 
@@ -155,21 +155,18 @@ final readonly class Report
             return $row;
         }
 
-        $row['advice'] = self::advice($explanation, $packages);
+        $row['advice'] = self::advice($explanation, $suggestion);
 
         return $row;
     }
 
-    /**
-     * @param list<string> $packages
-     */
-    private static function advice(Explanation $explanation, array $packages): string
+    private static function advice(Explanation $explanation, ?string $suggestion): string
     {
         $attempt = array_find($explanation->attempts, static fn(Attempt $attempt): bool => in_array($attempt->outcome, [Outcome::Failed, Outcome::WrongType, Outcome::Unsatisfied], true))
             ?? array_find($explanation->attempts, static fn(Attempt $attempt): bool => Outcome::NeedsConfiguration === $attempt->outcome);
 
         if (!$attempt instanceof Attempt) {
-            return [] === $packages ? 'bind an instance or attach a container that has one' : "composer require {$packages[0]}";
+            return null === $suggestion ? 'bind an instance or attach a container that has one' : "composer require {$suggestion}";
         }
 
         return match ($attempt->outcome) {

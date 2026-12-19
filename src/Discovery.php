@@ -371,13 +371,15 @@ final readonly class Discovery implements ContainerInterface
     private function notDiscovered(string $id): NotDiscovered
     {
         $packages = [];
+        $suggestion = null;
 
         foreach ($this->candidates($id) as $candidate) {
             if (!$candidate->testing) {
                 $packages[] = $candidate->package;
+                $suggestion ??= $candidate->suggested($this->configuration->preferred) ? $candidate->package : null;
             }
         }
 
-        return new NotDiscovered($this->explanation($id, null), array_values(array_unique($packages)));
+        return new NotDiscovered($this->explanation($id, null), array_values(array_unique($packages)), $suggestion);
     }
 }

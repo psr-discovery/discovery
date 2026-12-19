@@ -34,6 +34,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle', 'symfony/http-client', 'symfony/psr-http-message-bridge'],
             ],
             [
                 'package' => 'http-interop/http-factory-guzzle',
@@ -52,6 +53,7 @@ final class Registry
                 'bounds' => [
                     ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
+                'with' => ['mezzio/mezzio', 'laminas/laminas-stratigility'],
             ],
             [
                 'package' => 'slim/psr7',
@@ -61,6 +63,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['slim/slim'],
             ],
             [
                 'package' => 'nimbly/capsule',
@@ -135,6 +138,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle', 'symfony/http-client', 'symfony/psr-http-message-bridge'],
             ],
             [
                 'package' => 'http-interop/http-factory-guzzle',
@@ -153,6 +157,7 @@ final class Registry
                 'bounds' => [
                     ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
+                'with' => ['mezzio/mezzio', 'laminas/laminas-stratigility'],
             ],
             [
                 'package' => 'slim/psr7',
@@ -162,6 +167,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['slim/slim'],
             ],
             [
                 'package' => 'typo3/cms-core',
@@ -236,6 +242,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle', 'symfony/http-client', 'symfony/psr-http-message-bridge'],
             ],
             [
                 'package' => 'http-interop/http-factory-guzzle',
@@ -254,6 +261,7 @@ final class Registry
                 'bounds' => [
                     ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
+                'with' => ['mezzio/mezzio', 'laminas/laminas-stratigility'],
             ],
             [
                 'package' => 'slim/psr7',
@@ -263,6 +271,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['slim/slim'],
             ],
             [
                 'package' => 'typo3/cms-core',
@@ -328,6 +337,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle', 'symfony/http-client', 'symfony/psr-http-message-bridge'],
             ],
             [
                 'package' => 'http-interop/http-factory-guzzle',
@@ -346,6 +356,7 @@ final class Registry
                 'bounds' => [
                     ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
+                'with' => ['mezzio/mezzio', 'laminas/laminas-stratigility'],
             ],
             [
                 'package' => 'slim/psr7',
@@ -355,6 +366,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['slim/slim'],
             ],
             [
                 'package' => 'typo3/cms-core',
@@ -411,6 +423,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle', 'symfony/http-client', 'symfony/psr-http-message-bridge'],
             ],
             [
                 'package' => 'http-interop/http-factory-guzzle',
@@ -429,6 +442,7 @@ final class Registry
                 'bounds' => [
                     ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
+                'with' => ['mezzio/mezzio', 'laminas/laminas-stratigility'],
             ],
             [
                 'package' => 'slim/psr7',
@@ -438,6 +452,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['slim/slim'],
             ],
             [
                 'package' => 'typo3/cms-core',
@@ -503,6 +518,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle', 'symfony/http-client', 'symfony/psr-http-message-bridge'],
             ],
             [
                 'package' => 'http-interop/http-factory-guzzle',
@@ -521,6 +537,7 @@ final class Registry
                 'bounds' => [
                     ['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<'],
                 ],
+                'with' => ['mezzio/mezzio', 'laminas/laminas-stratigility'],
             ],
             [
                 'package' => 'slim/psr7',
@@ -530,6 +547,7 @@ final class Registry
                 'bounds' => [
                     ['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<'],
                 ],
+                'with' => ['slim/slim'],
             ],
             [
                 'package' => 'typo3/cms-core',
@@ -632,6 +650,7 @@ final class Registry
                     ['5.4.2.0-dev', '>=', '6.0.0.0-dev', '<'],
                     ['6.0.2.0-dev', '>=', '9.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle'],
             ],
             [
                 'package' => 'php-http/guzzle7-adapter',
@@ -734,6 +753,7 @@ final class Registry
                 'bounds' => [
                     ['6.3.0.0-dev', '>=', '9.0.0.0-dev', '<'],
                 ],
+                'with' => ['symfony/framework-bundle'],
             ],
             [
                 'package' => 'lcobucci/clock',

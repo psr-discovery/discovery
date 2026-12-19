@@ -11,13 +11,17 @@ use RuntimeException;
 
 final class NotDiscovered extends RuntimeException implements NotFoundExceptionInterface
 {
+    public readonly ?string $suggestion;
+
     /**
      * @param list<string> $packages
      */
     public function __construct(
         public readonly Explanation $explanation,
         public readonly array $packages,
+        ?string $suggestion = null,
     ) {
+        $this->suggestion = $suggestion ?? $packages[0] ?? null;
         $message = "No implementation of {$explanation->id} was discovered.";
         $previous = null;
 
@@ -37,7 +41,7 @@ final class NotDiscovered extends RuntimeException implements NotFoundExceptionI
         $message .= match (count($packages)) {
             0 => ' No provider builds it: bind an instance or register a provider.',
             1 => " Install it with `composer require {$packages[0]}`.",
-            default => " Install one, for example with `composer require {$packages[0]}`. Supported packages: " . implode(', ', $packages) . '.',
+            default => " Install one, for example with `composer require {$this->suggestion}`. Supported packages: " . implode(', ', $packages) . '.',
         };
 
         parent::__construct($message . ' Discover::explain() lists what was tried.', previous: $previous);

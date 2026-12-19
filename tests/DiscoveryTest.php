@@ -167,7 +167,8 @@ describe('failure', function (): void {
             )
                 ->and($exception->getPrevious())->toBe($failure)
                 ->and($exception->explanation->found)->toBeFalse()
-                ->and($exception->packages)->toBe(['fixture/english', 'fixture/french']);
+                ->and($exception->packages)->toBe(['fixture/english', 'fixture/french'])
+                ->and($exception->suggestion)->toBe('fixture/english');
         }
     });
 

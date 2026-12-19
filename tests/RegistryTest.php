@@ -5,6 +5,7 @@ declare(strict_types=1);
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Client\ClientInterface;
@@ -50,6 +51,27 @@ function withRegistry(Discovery $discovery, array $builds, array $hints = []): D
 function entry(string $package, string $build, array $bounds = UP_TO_2, bool $testing = false, string $constraint = '^1.0'): array
 {
     return ['package' => $package, 'constraint' => $constraint, 'build' => Builders::class . '::' . $build, 'testing' => $testing, 'bounds' => $bounds];
+}
+
+/**
+ * @param array<string, mixed> $entry
+ *
+ * @return array<string, mixed>
+ */
+function fitting(array $entry, string ...$companions): array
+{
+    return [...$entry, 'with' => $companions];
+}
+
+function notDiscovered(Discovery $discovery, string $id): NotDiscovered
+{
+    try {
+        $discovery->get($id);
+    } catch (NotDiscovered $exception) {
+        return $exception;
+    }
+
+    throw new LogicException("{$id} was discovered.");
 }
 
 afterEach(function (): void {
@@ -162,6 +184,79 @@ describe('registry', function (): void {
     });
 });
 
+describe('suggestion', function (): void {
+    it('suggests the first package that fits what is installed', function (): void {
+        Packages::install(['fixture/framework' => '2.0.0']);
+        $exception = notDiscovered(withRegistry(new Discovery(), [Greeter::class => [
+            entry('fixture/english', 'english'),
+            fitting(entry('fixture/french', 'french'), 'fixture/other', 'fixture/framework'),
+            fitting(entry('fixture/polite', 'polite'), 'fixture/framework'),
+        ]]), Greeter::class);
+
+        expect($exception->suggestion)->toBe('fixture/french')
+            ->and($exception->packages)->toBe(['fixture/english', 'fixture/french', 'fixture/polite'])
+            ->and($exception->getMessage())->toBe('No implementation of ' . Greeter::class . ' was discovered. Install one, for example with `composer require fixture/french`. Supported packages: fixture/english, fixture/french, fixture/polite. Discover::explain() lists what was tried.');
+    });
+
+    it('suggests the first package when none fits', function (): void {
+        Packages::install(['fixture/unrelated' => '2.0.0']);
+        $exception = notDiscovered(withRegistry(new Discovery(), [Greeter::class => [
+            entry('fixture/english', 'english'),
+            fitting(entry('fixture/french', 'french'), 'fixture/framework'),
+        ]]), Greeter::class);
+
+        expect($exception->suggestion)->toBe('fixture/english')
+            ->and($exception->getMessage())->toContain('for example with `composer require fixture/english`.');
+    });
+
+    it('does not suggest a fitting package that is installed and did not answer', function (): void {
+        Packages::install(['fixture/framework' => '2.0.0', 'fixture/french' => '3.0.0']);
+        $exception = notDiscovered(withRegistry(new Discovery(), [Greeter::class => [
+            entry('fixture/english', 'english'),
+            fitting(entry('fixture/french', 'french'), 'fixture/framework'),
+            fitting(entry('fixture/polite', 'polite'), 'fixture/framework'),
+        ]]), Greeter::class);
+
+        expect($exception->suggestion)->toBe('fixture/polite');
+    });
+
+    it('suggests the package the application prefers before one that fits', function (): void {
+        Packages::install(['fixture/framework' => '2.0.0']);
+        $exception = notDiscovered(withRegistry(new Discovery(), [Greeter::class => [
+            entry('fixture/english', 'english'),
+            fitting(entry('fixture/french', 'french'), 'fixture/framework'),
+            entry('fixture/polite', 'polite'),
+        ]])->withPreferred('fixture/polite'), Greeter::class);
+
+        expect($exception->suggestion)->toBe('fixture/polite')
+            ->and($exception->packages)->toBe(['fixture/polite', 'fixture/english', 'fixture/french']);
+    });
+
+    it('never suggests a package that is used only while testing', function (): void {
+        Packages::install(['fixture/framework' => '2.0.0']);
+        $exception = notDiscovered(withRegistry(new Discovery(), [Greeter::class => [
+            fitting(entry('fixture/fake', 'fake', testing: true), 'fixture/framework'),
+            entry('fixture/english', 'english'),
+        ]])->withTesting(), Greeter::class);
+
+        expect($exception->suggestion)->toBe('fixture/english')
+            ->and($exception->packages)->toBe(['fixture/english']);
+    });
+
+    it('suggests nothing when no package builds the interface', function (): void {
+        expect(notDiscovered(withRegistry(new Discovery(), []), Greeter::class)->suggestion)->toBeNull();
+    });
+
+    it('suggests the first provider an application registered', function (): void {
+        Packages::install(['fixture/framework' => '2.0.0']);
+        $discovery = withRegistry(new Discovery(new Provider('fixture/english', '^1.0', [Greeter::class => static fn(): EnglishGreeter => new EnglishGreeter()])), [Greeter::class => [
+            fitting(entry('fixture/french', 'french'), 'fixture/framework'),
+        ]]);
+
+        expect(notDiscovered($discovery, Greeter::class)->suggestion)->toBe('fixture/english');
+    });
+});
+
 describe('hints', function (): void {
     it('names an installed package that needs configuration', function (): void {
         Packages::install(['fixture/configured' => '1.2.0']);
@@ -184,6 +279,41 @@ describe('hints', function (): void {
 });
 
 describe('built-in registry', function (): void {
+    it('suggests the package that fits the application', function (array $installed, string $interface, string $package): void {
+        $shadow = static fn(string $name): string => "shadow-{$name}";
+        $builds = array_map(static fn(array $entries): array => array_map(static fn(array $entry): array => [...$entry, 'package' => $shadow($entry['package']), 'with' => array_map($shadow, $entry['with'] ?? [])], $entries), Registry::BUILDS);
+        Packages::install(array_combine(array_map($shadow, array_keys($installed)), $installed));
+
+        expect(notDiscovered(withRegistry(new Discovery(), $builds), $interface)->suggestion)->toBe($shadow($package));
+    })->with([
+        'nothing installed, PSR-18' => [[], ClientInterface::class, 'guzzlehttp/guzzle'],
+        'nothing installed, PSR-17' => [[], UriFactoryInterface::class, 'guzzlehttp/psr7'],
+        'nothing installed, PSR-20' => [[], ClockInterface::class, 'nesbot/carbon'],
+        'Symfony, PSR-18' => [['symfony/framework-bundle' => '7.4.0'], ClientInterface::class, 'symfony/http-client'],
+        'Symfony, PSR-20' => [['symfony/framework-bundle' => '7.4.0'], ClockInterface::class, 'symfony/clock'],
+        'Symfony, PSR-17' => [['symfony/framework-bundle' => '7.4.0'], StreamFactoryInterface::class, 'nyholm/psr7'],
+        'Symfony, PSR-6' => [['symfony/framework-bundle' => '7.4.0'], CacheItemPoolInterface::class, 'cache/array-adapter'],
+        'the Symfony HTTP client' => [['symfony/http-client' => '7.4.0'], ResponseFactoryInterface::class, 'nyholm/psr7'],
+        'the Symfony PSR-7 bridge' => [['symfony/psr-http-message-bridge' => '7.4.0'], ServerRequestFactoryInterface::class, 'nyholm/psr7'],
+        'Slim' => [['slim/slim' => '4.16.0'], ResponseFactoryInterface::class, 'slim/psr7'],
+        'Mezzio' => [['mezzio/mezzio' => '3.29.0'], ServerRequestFactoryInterface::class, 'laminas/laminas-diactoros'],
+        'Stratigility' => [['laminas/laminas-stratigility' => '4.4.0'], UploadedFileFactoryInterface::class, 'laminas/laminas-diactoros'],
+        'Laravel, which has what it needs' => [['illuminate/support' => '13.0.0'], ClockInterface::class, 'nesbot/carbon'],
+    ]);
+
+    it('names the same companions for every PSR-17 interface a package builds', function (): void {
+        $companions = [];
+
+        foreach ([RequestFactoryInterface::class, ResponseFactoryInterface::class, ServerRequestFactoryInterface::class, StreamFactoryInterface::class, UploadedFileFactoryInterface::class, UriFactoryInterface::class] as $interface) {
+            foreach (Registry::BUILDS[$interface] as $entry) {
+                $companions[$entry['package']][] = $entry['with'] ?? [];
+            }
+        }
+
+        expect(array_filter($companions, static fn(array $lists): bool => count(array_unique($lists, SORT_REGULAR)) > 1))->toBe([])
+            ->and(array_keys(array_filter($companions, static fn(array $lists): bool => [] !== $lists[0])))->toBe(['nyholm/psr7', 'laminas/laminas-diactoros', 'slim/psr7']);
+    });
+
     it('discovers the HTTP client installed here', function (): void {
         $discovery = new Discovery();
 

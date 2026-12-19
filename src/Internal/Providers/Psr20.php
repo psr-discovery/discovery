@@ -17,7 +17,7 @@ final class Psr20
         return new \Carbon\FactoryImmutable();
     }
 
-    #[Builds(ClockInterface::class, package: 'symfony/clock', constraint: '^6.3 || ^7.0 || ^8.0')]
+    #[Builds(ClockInterface::class, package: 'symfony/clock', constraint: '^6.3 || ^7.0 || ^8.0', with: ['symfony/framework-bundle'])]
     public static function symfony(): ClockInterface
     {
         return new \Symfony\Component\Clock\Clock();

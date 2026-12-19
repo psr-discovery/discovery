@@ -161,6 +161,14 @@ describe('report', function (): void {
         ],
     ]);
 
+    it('advises the package that fits what is installed', function (): void {
+        Packages::install(['fixture/framework' => '2.0.0']);
+        $entry = static fn(string $package, array $with): array => ['package' => $package, 'constraint' => '^1.0', 'build' => 'strval', 'testing' => false, 'bounds' => [['1.0.0.0-dev', '>=', '2.0.0.0-dev', '<']], 'with' => $with];
+        $discovery = Closure::bind(fn(): Discovery => $this->configure(builds: [CacheItemPoolInterface::class => [$entry('fixture/first', []), $entry('fixture/second', ['fixture/framework'])]], hints: []), new Discovery(), Discovery::class)();
+
+        expect(Report::of($discovery, 'cache')->text())->toBe("cache  not discovered: composer require fixture/second\n" . REPORT_NOTE);
+    });
+
     it('says which installed package needs configuration', function (): void {
         Packages::install(['fixture/unconfigured' => '3.1.0']);
         $discovery = Closure::bind(fn(): Discovery => $this->configure(builds: [], hints: [LoggerInterface::class => [['package' => 'fixture/unconfigured', 'constraint' => '^3.0', 'bounds' => [['3.0.0.0-dev', '>=', '4.0.0.0-dev', '<']]]]]), new Discovery(), Discovery::class)();

@@ -15,7 +15,7 @@ final readonly class Configuration
      * @param list<Provider> $providers
      * @param array<string, Closure(Discovery): object> $bindings
      * @param list<string> $preferred
-     * @param array<string, list<array{package: string, constraint: string, build: callable-string, testing: bool, bounds: list<array{string, '>'|'>=', string, '<'|'<='}>}>> $builds
+     * @param array<string, list<array{package: string, constraint: string, build: callable-string, testing: bool, bounds: list<array{string, '>'|'>=', string, '<'|'<='}>, with?: list<string>}>> $builds
      * @param array<string, list<array{package: string, constraint: string, bounds: list<array{string, '>'|'>=', string, '<'|'<='}>}>> $hints
      */
     public function __construct(

@@ -40,7 +40,7 @@ final class Psr17
         return new \GuzzleHttp\Psr7\HttpFactory();
     }
 
-    #[Builds([RequestFactoryInterface::class, ResponseFactoryInterface::class, ServerRequestFactoryInterface::class, StreamFactoryInterface::class, UploadedFileFactoryInterface::class, UriFactoryInterface::class], package: 'nyholm/psr7', constraint: '^1.0')]
+    #[Builds([RequestFactoryInterface::class, ResponseFactoryInterface::class, ServerRequestFactoryInterface::class, StreamFactoryInterface::class, UploadedFileFactoryInterface::class, UriFactoryInterface::class], package: 'nyholm/psr7', constraint: '^1.0', with: ['symfony/framework-bundle', 'symfony/http-client', 'symfony/psr-http-message-bridge'])]
     public static function nyholm(): RequestFactoryInterface&ResponseFactoryInterface&ServerRequestFactoryInterface&StreamFactoryInterface&UploadedFileFactoryInterface&UriFactoryInterface
     {
         return new \Nyholm\Psr7\Factory\Psr17Factory();
@@ -82,73 +82,73 @@ final class Psr17
         return new \Http\Factory\Guzzle\UriFactory();
     }
 
-    #[Builds(RequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
+    #[Builds(RequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0', with: ['mezzio/mezzio', 'laminas/laminas-stratigility'])]
     public static function laminasRequestFactory(): RequestFactoryInterface
     {
         return new \Laminas\Diactoros\RequestFactory();
     }
 
-    #[Builds(ResponseFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
+    #[Builds(ResponseFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0', with: ['mezzio/mezzio', 'laminas/laminas-stratigility'])]
     public static function laminasResponseFactory(): ResponseFactoryInterface
     {
         return new \Laminas\Diactoros\ResponseFactory();
     }
 
-    #[Builds(ServerRequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
+    #[Builds(ServerRequestFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0', with: ['mezzio/mezzio', 'laminas/laminas-stratigility'])]
     public static function laminasServerRequestFactory(): ServerRequestFactoryInterface
     {
         return new \Laminas\Diactoros\ServerRequestFactory();
     }
 
-    #[Builds(StreamFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
+    #[Builds(StreamFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0', with: ['mezzio/mezzio', 'laminas/laminas-stratigility'])]
     public static function laminasStreamFactory(): StreamFactoryInterface
     {
         return new \Laminas\Diactoros\StreamFactory();
     }
 
-    #[Builds(UploadedFileFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
+    #[Builds(UploadedFileFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0', with: ['mezzio/mezzio', 'laminas/laminas-stratigility'])]
     public static function laminasUploadedFileFactory(): UploadedFileFactoryInterface
     {
         return new \Laminas\Diactoros\UploadedFileFactory();
     }
 
-    #[Builds(UriFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0')]
+    #[Builds(UriFactoryInterface::class, package: 'laminas/laminas-diactoros', constraint: '^3.0', with: ['mezzio/mezzio', 'laminas/laminas-stratigility'])]
     public static function laminasUriFactory(): UriFactoryInterface
     {
         return new \Laminas\Diactoros\UriFactory();
     }
 
-    #[Builds(RequestFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0')]
+    #[Builds(RequestFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0', with: ['slim/slim'])]
     public static function slimRequestFactory(): RequestFactoryInterface
     {
         return new \Slim\Psr7\Factory\RequestFactory();
     }
 
-    #[Builds(ResponseFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0')]
+    #[Builds(ResponseFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0', with: ['slim/slim'])]
     public static function slimResponseFactory(): ResponseFactoryInterface
     {
         return new \Slim\Psr7\Factory\ResponseFactory();
     }
 
-    #[Builds(ServerRequestFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0')]
+    #[Builds(ServerRequestFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0', with: ['slim/slim'])]
     public static function slimServerRequestFactory(): ServerRequestFactoryInterface
     {
         return new \Slim\Psr7\Factory\ServerRequestFactory();
     }
 
-    #[Builds(StreamFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0')]
+    #[Builds(StreamFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0', with: ['slim/slim'])]
     public static function slimStreamFactory(): StreamFactoryInterface
     {
         return new \Slim\Psr7\Factory\StreamFactory();
     }
 
-    #[Builds(UploadedFileFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0')]
+    #[Builds(UploadedFileFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0', with: ['slim/slim'])]
     public static function slimUploadedFileFactory(): UploadedFileFactoryInterface
     {
         return new \Slim\Psr7\Factory\UploadedFileFactory();
     }
 
-    #[Builds(UriFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0')]
+    #[Builds(UriFactoryInterface::class, package: 'slim/psr7', constraint: '^1.0', with: ['slim/slim'])]
     public static function slimUriFactory(): UriFactoryInterface
     {
         return new \Slim\Psr7\Factory\UriFactory();

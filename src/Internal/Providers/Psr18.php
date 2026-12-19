@@ -34,7 +34,7 @@ final class Psr18
         return new \GuzzleHttp\Client();
     }
 
-    #[Builds(ClientInterface::class, package: 'symfony/http-client', constraint: '^5.4.2 || ^6.0.2 || ^7.0 || ^8.0')]
+    #[Builds(ClientInterface::class, package: 'symfony/http-client', constraint: '^5.4.2 || ^6.0.2 || ^7.0 || ^8.0', with: ['symfony/framework-bundle'])]
     public static function symfony(Discovery $discovery): ClientInterface
     {
         return new \Symfony\Component\HttpClient\Psr18Client(

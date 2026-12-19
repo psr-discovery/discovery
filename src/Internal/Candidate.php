@@ -13,6 +13,7 @@ final readonly class Candidate
     /**
      * @param (Closure(Discovery): object)|callable-string|null $build
      * @param list<array{string, '>'|'>=', string, '<'|'<='}>|null $bounds
+     * @param list<string> $with
      */
     public function __construct(
         public string $package,
@@ -21,10 +22,11 @@ final readonly class Candidate
         public string $key,
         public bool $testing = false,
         public ?array $bounds = null,
+        public array $with = [],
     ) {}
 
     /**
-     * @param array<string, list<array{package: string, constraint: string, build: callable-string, testing: bool, bounds: list<array{string, '>'|'>=', string, '<'|'<='}>}>> $builds
+     * @param array<string, list<array{package: string, constraint: string, build: callable-string, testing: bool, bounds: list<array{string, '>'|'>=', string, '<'|'<='}>, with?: list<string>}>> $builds
      *
      * @return list<self>
      */
@@ -33,7 +35,7 @@ final readonly class Candidate
         $candidates = [];
 
         foreach ($builds[$id] ?? [] as $entry) {
-            $candidates[] = new self($entry['package'], $entry['constraint'], $entry['build'], $entry['build'], $entry['testing'], $entry['bounds']);
+            $candidates[] = new self($entry['package'], $entry['constraint'], $entry['build'], $entry['build'], $entry['testing'], $entry['bounds'], $entry['with'] ?? []);
         }
 
         return $candidates;
@@ -60,6 +62,18 @@ final readonly class Candidate
         $build = $this->build;
 
         return null === $build ? null : $build($discovery);
+    }
+
+    /**
+     * @param list<string> $preferred
+     */
+    public function suggested(array $preferred): bool
+    {
+        return !InstalledVersions::isInstalled($this->package) && (
+            null === $this->bounds
+            || in_array($this->package, $preferred, true)
+            || array_any($this->with, static fn(string $package): bool => InstalledVersions::isInstalled($package))
+        );
     }
 
     public function satisfied(): bool

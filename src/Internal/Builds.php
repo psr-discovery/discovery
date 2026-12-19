@@ -11,11 +11,13 @@ final readonly class Builds
 {
     /**
      * @param list<string>|string $interfaces
+     * @param list<string> $with
      */
     public function __construct(
         public array|string $interfaces,
         public string $package,
         public string $constraint,
         public bool $testing = false,
+        public array $with = [],
     ) {}
 }
