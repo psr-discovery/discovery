@@ -62,3 +62,42 @@ it('builds what Laravel does not bind from the built-in providers', function ():
     expect(Discover::httpClient())->toBeInstanceOf(Client::class)
         ->and(Discover::explain(Psr\Http\Client\ClientInterface::class)->source)->toBe(Source::Provider);
 });
+
+describe('psr-discovery:explain', function (): void {
+    it('says what the application gets', function (): void {
+        $code = Illuminate\Support\Facades\Artisan::call('psr-discovery:explain');
+        $output = Illuminate\Support\Facades\Artisan::output();
+
+        expect($code)->toBe(0)
+            ->and($output)->toMatch('/^logger +Illuminate\\\\Log\\\\LogManager +the container$/m')
+            ->and($output)->toMatch('/^httpClient +GuzzleHttp\\\\Client +guzzlehttp\/guzzle \d/m')
+            ->and($output)->toMatch('/^eventDispatcher +not discovered: /m')
+            ->and($output)->not->toContain('outside your application');
+    });
+
+    it('lists what was tried with -v', function (): void {
+        Illuminate\Support\Facades\Artisan::call('psr-discovery:explain', ['name' => 'logger', '-v' => true]);
+
+        expect(Illuminate\Support\Facades\Artisan::output())->toContain("\n    - container: selected\n");
+    });
+
+    it('fails when the one it was asked for is not discovered', function (): void {
+        expect(Illuminate\Support\Facades\Artisan::call('psr-discovery:explain', ['name' => 'eventDispatcher']))->toBe(1)
+            ->and(Illuminate\Support\Facades\Artisan::call('psr-discovery:explain', ['name' => LoggerInterface::class]))->toBe(0);
+    });
+
+    it('refuses a name it does not know', function (): void {
+        expect(Illuminate\Support\Facades\Artisan::call('psr-discovery:explain', ['name' => 'mailer']))->toBe(2)
+            ->and(Illuminate\Support\Facades\Artisan::output())->toContain('"mailer" is not a shortcut, an interface or a class.');
+    });
+
+    it('prints JSON', function (): void {
+        Illuminate\Support\Facades\Artisan::call('psr-discovery:explain', ['name' => 'logger', '--json' => true]);
+
+        expect(json_decode(Illuminate\Support\Facades\Artisan::output(), true, flags: JSON_THROW_ON_ERROR)[0])->toMatchArray([
+            'shortcut' => 'logger',
+            'class' => Illuminate\Log\LogManager::class,
+            'origin' => 'the container',
+        ]);
+    });
+});

@@ -9,7 +9,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use PsrDiscovery\Internal\ExplainCommand;
 use PsrDiscovery\Internal\Registry;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
@@ -27,6 +29,10 @@ final class PsrDiscoveryBundle extends AbstractBundle implements CompilerPassInt
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass($this, PassConfig::TYPE_BEFORE_OPTIMIZATION, -1024);
+
+        if (class_exists(Command::class)) {
+            $container->register(ExplainCommand::class, ExplainCommand::class)->addTag('console.command');
+        }
     }
 
     #[Override]

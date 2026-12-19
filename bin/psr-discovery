@@ -1,0 +1,28 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use PsrDiscovery\Discover;
+use PsrDiscovery\Internal\Cli;
+
+ini_set('display_errors', 'stderr');
+
+$autoload = array_find(
+    [$GLOBALS['_composer_autoload_path'] ?? null, __DIR__ . '/../../../autoload.php', __DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../vendor/autoload.php'],
+    static fn(mixed $path): bool => is_string($path) && is_file($path),
+);
+
+if (!is_string($autoload)) {
+    fwrite(STDERR, 'The Composer autoloader was not found. Run composer install first.' . PHP_EOL);
+
+    exit(2);
+}
+
+require $autoload;
+
+[$code, $output] = Cli::run(Cli::arguments($_SERVER['argv'] ?? null), Discover::discovery());
+
+fwrite(2 === $code ? STDERR : STDOUT, $output . PHP_EOL);
+
+exit($code);

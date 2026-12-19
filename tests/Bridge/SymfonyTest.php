@@ -151,3 +151,65 @@ it('follows the container of a rebooted kernel', function (): void {
         ->not->toBe($before)
         ->and(Discover::get(ContainerInterface::class))->toBe($kernel->getContainer());
 });
+
+/**
+ * @param array<string, mixed> $input
+ *
+ * @return array{int, string}
+ */
+function symfonyConsole(SymfonyKernel $kernel, array $input = []): array
+{
+    $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
+    $application->setAutoExit(false);
+    $output = new Symfony\Component\Console\Output\BufferedOutput();
+
+    return [$application->run(new Symfony\Component\Console\Input\ArrayInput(['command' => 'psr-discovery:explain', ...$input]), $output), $output->fetch()];
+}
+
+describe('psr-discovery:explain', function (): void {
+    it('says what the application gets', function (): void {
+        [$code, $output] = symfonyConsole(bootSymfony());
+
+        expect($code)->toBe(0)
+            ->and($output)->toMatch('/^logger +Symfony\\\\Component\\\\HttpKernel\\\\Log\\\\Logger +the container$/m')
+            ->and($output)->toMatch('/^httpClient +GuzzleHttp\\\\Client +guzzlehttp\/guzzle \d/m')
+            ->and($output)->toMatch('/^simpleCache +not discovered: /m')
+            ->and($output)->not->toContain('outside your application');
+    });
+
+    it('lists what was tried with -v', function (): void {
+        expect(symfonyConsole(bootSymfony(), ['name' => 'logger', '-v' => true])[1])->toContain("\n    - container: selected\n");
+    });
+
+    it('fails when the one it was asked for is not discovered', function (): void {
+        $kernel = bootSymfony();
+
+        expect(symfonyConsole($kernel, ['name' => 'simpleCache'])[0])->toBe(1)
+            ->and(symfonyConsole($kernel, ['name' => LoggerInterface::class])[0])->toBe(0);
+    });
+
+    it('refuses a name it does not know', function (): void {
+        [$code, $output] = symfonyConsole(bootSymfony(), ['name' => 'mailer']);
+
+        expect($code)->toBe(2)->and($output)->toContain('"mailer" is not a shortcut, an interface or a class.');
+    });
+
+    it('prints JSON', function (): void {
+        [, $output] = symfonyConsole(bootSymfony(), ['name' => 'logger', '--json' => true]);
+
+        expect(json_decode($output, true, flags: JSON_THROW_ON_ERROR)[0])->toMatchArray([
+            'shortcut' => 'logger',
+            'class' => Symfony\Component\HttpKernel\Log\Logger::class,
+            'origin' => 'the container',
+        ]);
+    });
+
+    it('builds the command only when it runs', function (): void {
+        $kernel = bootSymfony();
+
+        $services = $kernel->getContainer()->get('test.service_container');
+
+        expect($services->has(PsrDiscovery\Internal\ExplainCommand::class))->toBeTrue()
+            ->and($services->initialized(PsrDiscovery\Internal\ExplainCommand::class))->toBeFalse();
+    });
+});

@@ -131,6 +131,37 @@ Psr\Http\Client\ClientInterface: GuzzleHttp\Client from guzzlehttp/guzzle 7.10.0
 
 `Explanation::$id` is the interface and `Explanation::$attempts` the list of `Attempt` values, in the order they were tried. `$found`, `$selected`, `$source`, `$package` and `$class` describe the attempt that answered, and are `null` (or `false`) when nothing did. Each `Attempt` has a `Source` (`Source::Binding`, `Source::Container` or `Source::Provider`), its `$outcome` (an `Outcome`), and where they apply the provider's `$package` and `$constraint`, the `$installed` version, the `$class` that was returned and the `$error` a builder threw. The outcomes are `Outcome::Selected`, `Outcome::Missing` (the container has no entry), `Outcome::NotInstalled`, `Outcome::Unsatisfied` (installed in a version outside the range), `Outcome::Failed` (the builder threw), `Outcome::WrongType`, `Outcome::TestingOnly` and `Outcome::NeedsConfiguration` (an installed package that only the application can configure, such as Tempest's HTTP client).
 
+To see the same without writing code, run the command the package installs:
+
+```text
+$ vendor/bin/psr-discovery explain
+cache                     not discovered: composer require cache/array-adapter
+clock                     not discovered: composer require nesbot/carbon
+container                 not discovered: bind an instance or attach a container that has one
+eventDispatcher           not discovered: bind an instance or attach a container that has one
+httpClient                Symfony\Component\HttpClient\Psr18Client  symfony/http-client v8.2.2
+httpRequestFactory        Nyholm\Psr7\Factory\Psr17Factory          nyholm/psr7 1.8.3
+httpResponseFactory       Nyholm\Psr7\Factory\Psr17Factory          nyholm/psr7 1.8.3
+httpServerRequestFactory  Nyholm\Psr7\Factory\Psr17Factory          nyholm/psr7 1.8.3
+httpStreamFactory         Nyholm\Psr7\Factory\Psr17Factory          nyholm/psr7 1.8.3
+httpUploadedFileFactory   Nyholm\Psr7\Factory\Psr17Factory          nyholm/psr7 1.8.3
+httpUriFactory            Nyholm\Psr7\Factory\Psr17Factory          nyholm/psr7 1.8.3
+logger                    not discovered: bind an instance or attach a container that has one
+simpleCache               not discovered: composer require cache/array-adapter
+```
+
+There is one line for each shortcut of `Discover`: the class it returns and where that comes from (a package and its version, `the container` or `a binding`). When nothing is discovered, the line says why an installed package did not answer (it failed to build, is outside the supported range or needs configuration), and otherwise what to install. `vendor/bin/psr-discovery` runs outside your application, so it shows what the installed packages provide. In a Laravel application run `php artisan psr-discovery:explain`, and in a Symfony application with `symfony/console` run `bin/console psr-discovery:explain`: both run inside the booted application and show what its container gives.
+
+All three take one shortcut or interface, `-v` and `--json`:
+
+```text
+$ php artisan psr-discovery:explain logger -v
+logger  Illuminate\Log\LogManager  the container
+    - container: selected
+```
+
+With a name, the exit code is 1 when nothing is discovered for it, so `vendor/bin/psr-discovery explain httpClient` is a check a pipeline can run. `-v` adds what was tried, as `explain()` lists it, and `--json` prints the lines as data. `vendor/bin/psr-discovery` sends what PHP itself reports, such as a deprecation in a dependency, to stderr, so its output stays readable for a script. The command finds each instance the way your code would, so it builds what the first lookup in the application builds.
+
 ## Testing
 
 Replace any dependency for the rest of the process with `Discover::fake()`, and discard every change with `Discover::reset()`:
