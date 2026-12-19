@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PsrDiscovery\Internal;
+namespace PsrDiscovery;
 
 use InvalidArgumentException;
 use Psr\Cache\CacheItemPoolInterface;
@@ -18,12 +18,7 @@ use Psr\Http\Message\UploadedFileFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
-use PsrDiscovery\Attempt;
-use PsrDiscovery\Discovery;
 use PsrDiscovery\Exceptions\NotDiscovered;
-use PsrDiscovery\Explanation;
-use PsrDiscovery\Outcome;
-use PsrDiscovery\Source;
 use ReflectionClass;
 use Throwable;
 

@@ -14,8 +14,8 @@ use PsrDiscovery\Discover;
 use PsrDiscovery\Discovery;
 use PsrDiscovery\Internal\Bootstrap;
 use PsrDiscovery\Internal\Cli;
-use PsrDiscovery\Internal\Report;
 use PsrDiscovery\Provider;
+use PsrDiscovery\Report;
 use PsrDiscovery\Tests\Fixtures\EnglishGreeter;
 use PsrDiscovery\Tests\Fixtures\FrozenClock;
 use PsrDiscovery\Tests\Fixtures\Greeter;
@@ -282,6 +282,8 @@ describe('cli', function (): void {
         [['guzzlehttp/guzzle', 'symfony/framework-bundle'], 'Symfony is installed: bin/console psr-discovery:explain shows what the application gets.'],
         [['symfony/framework-bundle', 'laravel/framework'], 'Laravel is installed: php artisan psr-discovery:explain shows what the application gets.'],
         [['yiisoft/yii-console', 'yiisoft/di'], 'Yii is installed: ./yii psr-discovery:explain shows what the application gets.'],
+        [['psr-discovery/cakephp', 'cakephp/cakephp'], 'CakePHP is installed: bin/cake psr-discovery explain shows what the application gets.'],
+        [['cakephp/cakephp'], 'Boot the application with --bootstrap=<file> to see what it gets.'],
         [['yiisoft/yii-console', 'symfony/framework-bundle'], 'Symfony is installed: bin/console psr-discovery:explain shows what the application gets.'],
     ]);
 });

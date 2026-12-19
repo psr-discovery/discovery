@@ -150,7 +150,12 @@ logger                    not discovered: bind an instance or attach a container
 simpleCache               not discovered: composer require cache/array-adapter
 ```
 
-There is one line for each shortcut of `Discover`: the class it returns and where that comes from (a package and its version, `the container` or `a binding`). When nothing is discovered, the line says why an installed package did not answer (it failed to build, is outside the supported range or needs configuration), and otherwise what to install. `vendor/bin/psr-discovery` runs outside your application, so it shows what the installed packages provide, and names the command to run instead when it finds a framework that has one. In a Laravel application run `php artisan psr-discovery:explain`, in a Symfony application with `symfony/console` run `bin/console psr-discovery:explain`, and in a Yii 3 application with `yiisoft/yii-console` run `./yii psr-discovery:explain`: they run inside the booted application and show what its container gives.
+There is one line for each shortcut of `Discover`: the class it returns and where that comes from (a package and its version, `the container` or `a binding`). When nothing is discovered, the line says why an installed package did not answer (it failed to build, is outside the supported range or needs configuration), and otherwise what to install. `vendor/bin/psr-discovery` runs outside your application, so it shows what the installed packages provide, and names the command to run instead when it finds a framework that has one. Those commands run inside the booted application and show what its container gives:
+
+- Laravel: `php artisan psr-discovery:explain`
+- Symfony, with `symfony/console`: `bin/console psr-discovery:explain`
+- Yii 3, with `yiisoft/yii-console`: `./yii psr-discovery:explain`
+- CakePHP, with [`psr-discovery/cakephp`](https://github.com/psr-discovery/cakephp): `bin/cake psr-discovery explain`
 
 Elsewhere, let `vendor/bin/psr-discovery` boot the application first. Name the PHP file that boots it with `--bootstrap`, or once in the `composer.json` of the application:
 
@@ -175,6 +180,21 @@ logger  Illuminate\Log\LogManager  the container
 ```
 
 With a name, the exit code is 1 when nothing is discovered for it, so `vendor/bin/psr-discovery explain httpClient` is a check a pipeline can run. `-v` adds what was tried, as `explain()` lists it, and `--json` prints the lines as data. `vendor/bin/psr-discovery` sends what PHP itself reports, such as a deprecation in a dependency, to stderr, so its output stays readable for a script. The command finds each instance the way your code would, so it builds what the first lookup in the application builds.
+
+A console of your own prints the same lines from a `Report`:
+
+```php
+use PsrDiscovery\Discover;
+use PsrDiscovery\Report;
+
+$report = Report::of(Discover::discovery(), 'httpClient');
+
+echo $report->text(verbose: true), PHP_EOL;
+
+exit($report->code());
+```
+
+`Report::of()` takes an engine and, when one line is wanted, a name: a key of `Report::SHORTCUTS`, which maps each shortcut of `Discover` to its interface, or an interface or class. Any other name throws `InvalidArgumentException`. `text()` returns the lines, with what was tried when `verbose` is set, `json()` returns them as data, and `code()` is 1 only when a name was given and nothing is discovered for it.
 
 ## Testing
 

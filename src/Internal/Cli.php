@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Psr\Container\ContainerInterface;
 use PsrDiscovery\Attempt;
 use PsrDiscovery\Discovery;
+use PsrDiscovery\Report;
 use PsrDiscovery\Source;
 use Throwable;
 
@@ -33,6 +34,7 @@ final class Cli
         'laravel/framework' => ['Laravel', 'php artisan psr-discovery:explain'],
         'symfony/framework-bundle' => ['Symfony', 'bin/console psr-discovery:explain'],
         'yiisoft/yii-console' => ['Yii', './yii psr-discovery:explain'],
+        'psr-discovery/cakephp' => ['CakePHP', 'bin/cake psr-discovery explain'],
     ];
 
     /**

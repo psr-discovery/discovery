@@ -7,6 +7,7 @@ namespace PsrDiscovery\Internal;
 use InvalidArgumentException;
 use Override;
 use PsrDiscovery\Discover;
+use PsrDiscovery\Report;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
