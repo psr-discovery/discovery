@@ -59,7 +59,7 @@ jobs:
 
       - run: composer pest:coverage
 
-      - uses: evansims/coverlint@97549b41644cfaa1be4096c4ed90f9c84a682a3a # v1.4.0
+      - uses: evansims/coverlint@a23819e6fa6cee2a158a24779037060c70f2cbc0 # v1.8.0
         id: coverlint
         if: ${{ !cancelled() && hashFiles('coverage/clover.xml') != '' }}
         with:
